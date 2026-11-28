@@ -11,7 +11,7 @@ export default {
   },
   // Only these Google account domains may sign in, e.g. ["wvsu.edu.ph"]. Empty = any Google account.
   // Also uncomment the matching line in firestore.rules so the server enforces it too.
-  allowedDomains: [],
+  allowedDomains: ["wvsu.edu.ph"],
   // true = the course content itself is hidden until the student signs in.
   requireSignIn: false,
   // Local testing only: talk to `firebase emulators:start` instead of the real project.

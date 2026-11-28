@@ -8,9 +8,9 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function email() { return request.auth.token.email; }
     function allowedUser() {
-      return signedIn() && request.auth.token.email_verified == true;
-      // To restrict sign-in to your school domain, replace the line above with:
-      // return signedIn() && request.auth.token.email_verified == true && email().matches('.*@wvsu[.]edu[.]ph$');
+      // Only verified @wvsu.edu.ph Google accounts. To allow any Google account, use instead:
+      // return signedIn() && request.auth.token.email_verified == true;
+      return signedIn() && request.auth.token.email_verified == true && email().matches('.*@wvsu[.]edu[.]ph$');
     }
     function isStaff() { return allowedUser() && exists(/databases/$(database)/documents/staff/$(email())); }
     function isAdmin() { return isStaff() && get(/databases/$(database)/documents/staff/$(email())).data.role == 'admin'; }
