@@ -3,6 +3,7 @@
 <title>CAD Interactive Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/lms.css">
 <style>
 /* VOICE: a friendly, focused online course (Coursera/Udemy style) for BSIS 3 students.
    IDEA: a learning-management player — course outline on the left, one lesson at a time, progress everywhere.
@@ -265,7 +266,7 @@ body.nav-open .side{transform:none}body.nav-open .scrim{display:block;position:f
 .hero2{grid-template-columns:minmax(0,1fr)}.learn{grid-template-columns:minmax(0,1fr)}.mod{grid-template-columns:44px minmax(0,1fr);align-items:start}.mod>.btn{grid-column:1/-1}.bn{width:44px;height:44px;font-size:19px;border-radius:10px}}
 @media(max-width:560px){.brandm small{display:none}.tbp span{display:none}.lnav .btn{flex:1 1 40%}#mk{order:-1;flex-basis:100%}}
 </style></head><body>
-<header class="tb"><button class="mb" id="mb" aria-label="Course content">☰</button><a class="brandm" href="#"><span class="mark">CAD</span><span>Cloud Applications Development<small>BSIS 3 · WVSU College of ICT · Interactive Lab</small></span></a><div class="tbp" id="tbp"></div></header>
+<header class="tb"><button class="mb" id="mb" aria-label="Course content">☰</button><a class="brandm" href="#"><span class="mark">CAD</span><span>Cloud Applications Development<small>BSIS 3 · WVSU College of ICT · Interactive Lab</small></span></a><div class="tbp" id="tbp"></div><div class="acct" id="acct"></div></header>
 <div class="shell"><aside class="side" id="side" aria-label="Course content"></aside><main id="main"></main></div><div class="scrim" id="scrim"></div><span id="probe" hidden></span>
 <script>
 {
@@ -875,14 +876,16 @@ quiz:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x
 const CHK='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2"/></svg>';
 const KINDS=[['watch','Watch it',5],['see','See it',10],['lab','Lab bench',20],['quiz','Check yourself',5]];
 const LS=[];U.forEach((u,i)=>KINDS.forEach(([k,n,m])=>LS.push({id:u.id+'-'+k,u:i,k,n,m,t:k=='watch'?AN[u.id].t:k=='see'?u.vt:k=='lab'?u.lt:'Check yourself',d:k=='watch'?AN[u.id].d:k=='see'?u.vd:k=='lab'?u.ld:'Two questions with explanations. Answer both correctly to complete this lesson.'})));
-let ST={done:{},last:'',notes:{}};try{const s=JSON.parse(localStorage.getItem('cad-lms-v1')||'null');if(s)ST=Object.assign(ST,s)}catch(e){}
-const save=()=>{try{localStorage.setItem('cad-lms-v1',JSON.stringify(ST))}catch(e){}};
+let ST={done:{},last:'',notes:{},quiz:{}};try{const s=JSON.parse(localStorage.getItem('cad-lms-v1')||'null');if(s)ST=Object.assign(ST,s)}catch(e){}
+const save=(quiet)=>{try{localStorage.setItem('cad-lms-v1',JSON.stringify(ST))}catch(e){}if(!quiet&&window.LMS&&LMS.dirty)LMS.dirty()};
+const synced=()=>!!(window.LMS&&LMS.user);
 const isDone=id=>!!ST.done[id],uDone=i=>KINDS.filter(([k])=>isDone(U[i].id+'-'+k)).length,allDone=()=>LS.filter(l=>isDone(l.id)).length;
 const nextUp=()=>LS.find(l=>l.id==ST.last&&!isDone(l.id))||LS.find(l=>!isDone(l.id))||LS[0];
 const ringSvg=(f,s=44,w=5,col='var(--gold)',track='rgb(255 255 255/.25)')=>{const r=(s-w)/2,C=2*Math.PI*r;return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${w}"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${s/2} ${s/2})"/></svg>`};
 function topbar(){const f=allDone()/LS.length;$('#tbp').innerHTML=`${ringSvg(f,34,4)}<span><b>${Math.round(f*100)}%</b> complete</span>`}
 function renderSide(cur){const cu=cur?LS.find(l=>l.id==cur):null,f=allDone()/LS.length;
 side.innerHTML=`<div class="sh"><h2>Course content</h2><div class="bar"><i style="width:${f*100}%"></i></div><p class="note">${allDone()} of ${LS.length} lessons complete</p></div>
+${window.LMS&&LMS.sideHtml?LMS.sideHtml(cur):''}
 <a class="lrow home ${cur?'':'cur'}" href="#"><span class="dn"></span><span>Course overview<small>Start here</small></span></a>
 ${U.map((u,i)=>{const d=uDone(i);return `<details class="unit-s" ${(cu&&cu.u==i)?'open':''}><summary><span class="num ${d==4?'full':''}">${d==4?CHK:i+1}</span><span><b>${u.t}</b><small>${d}/4 · ${KINDS.reduce((a,k)=>a+k[2],0)} min</small></span><span class="chev" aria-hidden="true">▾</span></summary>
 ${KINDS.map(([k,n,m])=>{const L=LS.find(l=>l.id==u.id+'-'+k);return `<a class="lrow ${L.id==cur?'cur':''}" href="#${L.id}"><span class="dn ${isDone(L.id)?'on':''}">${isDone(L.id)?CHK:''}</span><span>${L.t==n?n:n+': '+L.t}<small>${IC[k]} ${m} min</small></span></a>`}).join('')}</details>`}).join('')}`;
@@ -890,7 +893,7 @@ const c=$('.lrow.cur',side);if(c)c.scrollIntoView({block:'nearest'})}
 function home(){const f=allDone()/LS.length,nx=nextUp(),started=allDone()>0;
 main.innerHTML=`<div class="mw"><section class="hero2"><div><p class="eyebrow">BSIS 3 · College of Information and Communications Technology · WVSU</p><h1>Cloud Applications Development</h1>
 <p class="hl">An interactive companion to the lecture decks. Watch each idea animate, explore it in a live diagram, run it on a lab bench, then check yourself.</p>
-<ul class="facts"><li><b>8</b> units</li><li><b>${LS.length}</b> lessons</li><li><b>~5 h</b> of hands-on work</li><li>Progress saved in this browser</li></ul></div>
+<ul class="facts"><li><b>8</b> units</li><li><b>${LS.length}</b> lessons</li><li><b>~5 h</b> of hands-on work</li><li>${synced()?'Progress synced to your account':'Progress saved in this browser'}</li></ul></div>
 <div class="pcard"><div class="pr">${ringSvg(f,92,9,'var(--orange)','#e6ebf2')}<div><b>${Math.round(f*100)}%</b><span>${allDone()} of ${LS.length} lessons</span></div></div>
 <p class="note" style="margin:12px 0 4px">${started?'Up next':'Start with'}</p><p class="upn">Unit ${nx.u+1} · ${nx.n}: ${nx.t}</p><a class="btn gold big" href="#${nx.id}">${started?'Resume learning':'Start the course'} →</a></div></section>
 <section class="blk"><h2>What you’ll learn</h2><ul class="learn">${['Explain cloud service and deployment models, and why elasticity matters','Compare virtual machines and containers, down to Linux namespaces and cgroups','Design resilient cloud-native services with timeouts, retries and circuit breakers','Run, scale, heal and roll out workloads on Kubernetes','Ship through CI/CD and GitOps, and measure delivery with DORA metrics','Build event-driven and serverless apps, observe them, and keep cost and security in check'].map(x=>`<li>${IC.quiz}<span>${x}</span></li>`).join('')}</ul></section>
@@ -908,7 +911,7 @@ const lb=$('#lb');try{if(L.k=='watch')AN[u.id].make(lb);else if(L.k=='see')R[u.i
 $('#mk').onclick=()=>{if(isDone(L.id)){delete ST.done[L.id];save();route();return}ST.done[L.id]=1;save();if(nx)location.hash=nx.id;else{location.hash='';route()}};
 const tabs={o:()=>`<p>${u.lede}</p><h3>Key ideas in this unit</h3><ul class="keys">${u.keys.map(k=>`<li>${k}</li>`).join('')}</ul>`,
 r:()=>`<p><a class="btn" href="${u.deck}">Open the Unit ${L.u+1} lecture deck ↗</a></p><h3>References</h3><ul class="refs">${u.refs.map(r=>`<li>${r}</li>`).join('')}</ul>`,
-n:()=>`<label for="nt" class="note">Notes for Unit ${L.u+1} stay in this browser only.</label><textarea id="nt" placeholder="What surprised you? What would you try next?"></textarea>`};
+n:()=>`<label for="nt" class="note">Notes for Unit ${L.u+1} ${synced()?'sync to your account.':'stay in this browser only. Sign in to keep them across devices.'}</label><textarea id="nt" placeholder="What surprised you? What would you try next?"></textarea>`};
 const show=t=>{$$('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.t==t);b.setAttribute('aria-selected',b.dataset.t==t)});$('#tp').innerHTML=tabs[t]();
 if(t=='n'){const ta=$('#nt');ta.value=ST.notes[u.id]||'';ta.oninput=()=>{ST.notes[u.id]=ta.value;save()}}};
 $$('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));show('o')}
@@ -916,11 +919,16 @@ function quiz(u,el,L){const ok=new Set();
 el.innerHTML=u.q.map((q,k)=>`<div class="q"><p>${k+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-q="${k}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb${k}" aria-live="polite"></div></div>`).join('')+'<p class="qs" id="qs"></p>';
 $$('.opt',el).forEach(b=>b.onclick=()=>{const qi=+b.dataset.q,q=u.q[qi],right=+b.dataset.j==q[2];$$(`.opt[data-q="${qi}"]`,el).forEach(x=>x.classList.remove('right','wrong'));b.classList.add(right?'right':'wrong');
 $('#fb'+qi).innerHTML=right?'<b>Correct.</b> '+q[3]:'<b>Not quite — try again.</b>';right?ok.add(qi):ok.delete(qi);
+ST.quiz=ST.quiz||{};const qr=ST.quiz[L.id]||(ST.quiz[L.id]={first:{},tries:0});qr.tries++;if(qr.first[qi]==null)qr.first[qi]=right?1:0;save();
 if(ok.size==u.q.length&&!isDone(L.id)){ST.done[L.id]=1;save();renderSide(L.id);topbar();$('#mk').className='btn done';$('#mk').innerHTML=CHK.replace('#fff','currentColor')+' Completed';$('#qs').textContent='All correct — lesson complete.'}})}
 function route(){tok++;timers.forEach(clearInterval);timers=[];document.body.classList.remove('nav-open');
-let h=location.hash.slice(1);if(/^u[1-8]$/.test(h))h+='-watch';const L=LS.find(l=>l.id==h);L?lesson(L):home();renderSide(L?L.id:'');topbar();window.scrollTo(0,0)}
+let h=location.hash.slice(1);
+if(window.LMS&&LMS.gate&&LMS.gate(main,h)){renderSide('/');topbar();return}
+if(h.startsWith('/')&&window.LMS){LMS.route(h,main);renderSide(h);topbar();window.scrollTo(0,0);return}
+if(/^u[1-8]$/.test(h))h+='-watch';const L=LS.find(l=>l.id==h);L?lesson(L):home();renderSide(L?L.id:'');topbar();window.scrollTo(0,0)}
 $('#mb').onclick=()=>document.body.classList.toggle('nav-open');$('#scrim').onclick=()=>document.body.classList.remove('nav-open');
+window.CAD={U,LS,KINDS,route,ST:()=>ST,replace(n){ST.done=n.done||{};ST.notes=n.notes||{};ST.last=n.last||'';ST.quiz=n.quiz||{};ST.owner=n.owner||'';save(true)}};
 addEventListener('hashchange',route);route();
 
 }
-</script></body></html>
+</script><script type="module" src="js/lms.js"></script></body></html>

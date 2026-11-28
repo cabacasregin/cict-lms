@@ -1,0 +1,91 @@
+rules_version = '2';
+// CICT LMS security rules. Deploy with: firebase deploy --only firestore:rules
+// Roles: a staff/{email} document (role: "instructor" | "admin") makes that Google account staff.
+// Create the first admin by hand in the Firebase console (see README).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function db() { return /databases/$(database)/documents; }
+    function signedIn() { return request.auth != null; }
+    function email() { return request.auth.token.email; }
+    function allowedUser() {
+      return signedIn() && request.auth.token.email_verified == true;
+      // To restrict sign-in to your school domain, replace the line above with:
+      // return signedIn() && request.auth.token.email_verified == true && email().matches('.*@wvsu[.]edu[.]ph$');
+    }
+    function isStaff() { return allowedUser() && exists(/databases/$(database)/documents/staff/$(email())); }
+    function isAdmin() { return isStaff() && get(/databases/$(database)/documents/staff/$(email())).data.role == 'admin'; }
+    function section(sid) { return get(/databases/$(database)/documents/sections/$(sid)).data; }
+    function canTeach(sid) { return isStaff() && (section(sid).ownerUid == request.auth.uid || isAdmin()); }
+    function isMember(sid) { return allowedUser() && exists(/databases/$(database)/documents/sections/$(sid)/members/$(request.auth.uid)); }
+    function self(uid) { return allowedUser() && request.auth.uid == uid; }
+
+    match /staff/{em} {
+      allow get: if signedIn() && em == email();
+      allow read: if isStaff();
+      allow write: if isAdmin() && em != email();   // admins cannot demote themselves by accident
+    }
+
+    // One document per person: profile, course progress, notes, quiz first tries, joined classes.
+    match /users/{uid} {
+      allow read: if self(uid) || isStaff();
+      allow create, update: if self(uid)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'photo', 'progress', 'sections', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Join codes can be looked up one at a time but never listed.
+    match /joinCodes/{code} {
+      allow get: if allowedUser();
+      allow list: if false;
+      allow create: if isStaff() && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if isStaff() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow update: if false;
+    }
+
+    match /sections/{sid} {
+      allow get: if isStaff() || isMember(sid);
+      allow list: if isStaff();
+      allow create: if isStaff() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if canTeach(sid) && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if false;
+
+      match /members/{uid} {
+        allow read: if isStaff() || self(uid);
+        // A student joins only by presenting a valid code for this section, while it is open.
+        allow create: if self(uid)
+          && request.resource.data.keys().hasOnly(['name', 'email', 'photo', 'code', 'joinedAt'])
+          && get(/databases/$(database)/documents/joinCodes/$(request.resource.data.code)).data.sectionId == sid
+          && section(sid).archived != true
+          && request.resource.data.joinedAt == request.time;
+        allow delete: if self(uid) || canTeach(sid);
+        allow update: if false;
+      }
+
+      match /announcements/{aid} {
+        allow read: if isStaff() || isMember(sid);
+        allow write: if canTeach(sid);
+      }
+
+      match /assignments/{aid} {
+        allow read: if isStaff() || isMember(sid);
+        allow write: if canTeach(sid);
+
+        match /submissions/{uid} {
+          allow read: if isStaff() || self(uid);
+          // Students submit a https link (Google Drive, GitHub…) and/or text; resubmit until graded.
+          allow create, update: if self(uid) && isMember(sid)
+              && (resource == null || resource.data.get('grade', null) == null)
+              && request.resource.data.keys().hasOnly(['name', 'email', 'link', 'text', 'submittedAt'])
+              && request.resource.data.submittedAt == request.time
+              && request.resource.data.link is string && request.resource.data.link.size() < 600
+              && (request.resource.data.link == '' || request.resource.data.link.matches('^https://.*'))
+              && request.resource.data.text is string && request.resource.data.text.size() < 20000;
+          // Instructors only touch the grading fields.
+          allow update: if canTeach(sid)
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['grade', 'feedback', 'gradedAt', 'gradedBy']);
+          allow delete: if canTeach(sid);
+        }
+      }
+    }
+  }
+}
