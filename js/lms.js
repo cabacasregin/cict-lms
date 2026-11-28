@@ -21,7 +21,7 @@ function toast(msg, bad) {
   t.textContent = msg; t.className = 'lms-toast on' + (bad ? ' bad' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = 'lms-toast', 3800);
 }
 const fail = e => { console.error(e); toast(e?.code === 'permission-denied' ? 'You do not have permission to do that.' : (e?.message || 'Something went wrong.'), true); };
-const crumb = (...parts) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#">Course</a>${parts.map(([t, h]) => ` <span>›</span> ${h ? `<a href="${h}">${esc(t)}</a>` : esc(t)}`).join('')}</nav>`;
+const crumb = (...parts) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#">Dashboard</a>${parts.map(([t, h]) => ` <span>›</span> ${h ? `<a href="${h}">${esc(t)}</a>` : esc(t)}`).join('')}</nav>`;
 const page = (main, html) => { main.innerHTML = `<div class="mw lms">${html}</div>`; };
 const busy = async (btn, fn) => { const o = btn.innerHTML; btn.disabled = true; btn.textContent = 'Working…'; try { await fn(); } catch (e) { fail(e); } finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = o; } } };
 // Async render guarded against stale results when the user navigates mid-load.
@@ -132,10 +132,10 @@ function acct() {
   m.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
   $('#lms-out').onclick = signOutNow;
 }
-LMS.sideHtml = cur => {
-  if (!LMS.user) return '';
-  const row = (h, re, t, s) => `<a class="lrow home ${re.test(cur || '') ? 'cur' : ''}" href="${h}"><span class="dn"></span><span>${t}<small>${s}</small></span></a>`;
-  return row('#/classes', /^\/class/, 'My classes', 'Announcements, assignments, grades') + (LMS.role ? row('#/teach', /^\/teach/, 'Teaching', 'Sections, roster, gradebook') : '');
+LMS.sideHtml = (cur, item) => {
+  if (!LMS.user || !item) return '';
+  const c = String(cur || '');
+  return item('#/classes', 'classes', 'My classes', /^\/class/.test(c)) + (LMS.role ? item('#/teach', 'teach', 'Teaching', /^\/teach/.test(c)) : '') + (LMS.role === 'admin' ? item('#/admin', 'admin', 'Admin', /^\/admin/.test(c)) : '');
 };
 
 /* ---------- gate and router ---------- */
