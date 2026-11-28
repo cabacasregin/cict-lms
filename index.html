@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAD Interactive Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, focused online course (Coursera/Udemy style) for BSIS 3 students.
+   IDEA: a learning-management player — course outline on the left, one lesson at a time, progress everywhere.
+   PICTURE: course dashboard with a progress ring and module cards; lessons host the animation, diagram or lab.
+   COLOUR and TYPE: WVSU blue #045ba8 + gold #fdc700, CICT orange #f48128 + grey; leaf green for done. Open Sans.
+   LAYOUT: blue top bar with gold rule, 320px sticky outline, lesson column; outline becomes a drawer under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1626);--ink:light-dark(#1c2430,#e9eef5);--mute:light-dark(#5a6270,#a3b3c8);--em:#2f9e44;--emd:light-dark(#1f7a32,#5fd27a);--pk:light-dark(#fff4c7,#33300f);--pkl:light-dark(#d96a12,#ffa45c);--card:light-dark(#f4f7fb,#112239);--soft:light-dark(#dde4ee,#26405f);--bad:light-dark(#c01f3a,#ff6f88);--warn:light-dark(#8f5a00,#ffc35c);--blue:#045ba8;--blued:light-dark(#045ba8,#7db8ff);--gold:#fdc700;--orange:#f48128;--side:light-dark(#fff,#0d1b2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px}
+p{margin:.5em 0;max-width:70ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--em);color:#0b2540;padding:12px max(5vw,16px) 0}
+.top .wrap{display:flex;flex-direction:column;gap:8px}
+.brand{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;font-weight:800;font-size:17px}
+.brand a{text-decoration:none}.brand small{font-weight:500;font-size:14px}
+.scroll{overflow-x:auto;scrollbar-width:thin}.nav{display:flex;gap:0;padding-bottom:0}
+.nav a{flex:none;text-decoration:none;padding:11px 14px;font-weight:700;font-size:15px;border-top:3px solid transparent;min-height:44px}
+.nav a.on{background:var(--bg);color:var(--ink);border-top-color:#0b2540}
+.nav a:hover:not(.on){background:rgb(0 0 0/.08)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .lede{font-size:18px;color:var(--mute)}
+.stackpic{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px}
+.slabs{display:flex;flex-direction:column-reverse;gap:6px}
+.slab,.pillar{display:block;text-decoration:none;color:#0b2540;border:2px solid #0b2540;box-shadow:5px 5px 0 #0b2540;transition:transform .15s}
+.slab{padding:10px 14px;background:var(--em)}
+.slab:nth-child(even){background:#fff1b8}
+.slab b{font-size:13px;margin-right:6px}.slab span{font-weight:800}
+.slab small{display:block;font-size:13px;opacity:.85}
+.pillar{background:#fff;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px 0;font-size:15px}
+.slab:hover,.pillar:hover{transform:translate(-2px,-2px)}
+.pillar:hover{transform:rotate(180deg) translate(2px,2px)}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.how div{padding:16px 18px 16px 0}.how div+div{padding-left:18px;border-left:1px solid var(--soft)}
+.uhead{background:var(--pk)}
+.uhead .meta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-weight:700;margin-bottom:10px}
+.tag{background:var(--ink);color:var(--bg);padding:3px 10px;font-weight:800}
+.keys{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:14px 0 0;list-style:none}
+.keys li{border:2px solid var(--ink);padding:4px 10px;font-weight:500;font-size:15px}
+.sec{border-top:2px solid var(--ink)}
+.sec>.wrap>p.sub{color:var(--mute);margin-bottom:18px}
+.panel{background:var(--card);padding:clamp(14px,2.5vw,24px);border:2px solid var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+.btn,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700;border-radius:0;cursor:pointer}
+.btn.pri{background:var(--em);border-color:var(--em);color:#0b2540}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--pkl);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scen{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lbl{font-weight:800;margin-right:4px}
+.sdesc{background:var(--card);border-left:6px solid var(--em);padding:10px 14px;margin:12px 0 18px;max-width:none}
+.bench{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.rg{display:block}.rg .t{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:15px}
+.rg output{font-weight:800;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--emd);margin:0}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:var(--emd)}
+.sl{display:flex;flex-direction:column;gap:4px;font-size:15px;margin-bottom:6px}
+.try{margin-top:22px;border-top:1px solid var(--soft);padding-top:12px}.try ol{margin:6px 0;padding-left:22px}.try li{margin:4px 0}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 18px;border-top:2px solid var(--ink);margin-top:8px}
+.met{padding:10px 0;border-bottom:1px solid var(--soft);font-size:14px;color:var(--mute)}
+.met b{display:block;font-size:clamp(20px,2.4vw,26px);color:var(--ink);font-weight:800;white-space:nowrap}
+.met.good b{color:var(--emd)}.met.bad b{color:var(--bad)}.met.warn b{color:var(--warn)}
+.fig{position:relative;min-height:260px}.fig.sm{min-height:150px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tk{font-size:11px;fill:var(--mute);font-family:inherit}.gl{stroke:var(--soft)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:4px 0 6px}.lg i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,32px);align-items:start}
+.explain{border-left:6px solid var(--em);padding:6px 0 6px 14px;min-height:96px}
+.explain h3{margin-bottom:4px}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:#0b2540;color:#d6e8ff;padding:12px 14px;margin:8px 0;overflow-x:auto;white-space:pre}
+code{overflow-wrap:anywhere}
+/* U1 */
+.srm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.srm button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;outline-offset:2px}
+.srm button:focus-visible{outline:3px solid var(--pkl)}
+.srm .hd{font-weight:800;font-size:14px;text-align:center;padding:6px 2px;border:2px solid transparent}
+.srm button.on .hd{background:var(--ink);color:var(--bg)}
+.srm .c{font-size:12px;padding:5px 4px;text-align:center;line-height:1.2;color:#0b2540;min-height:30px;display:flex;align-items:center;justify-content:center}
+.c.p{background:var(--em)}.c.y{background:#fff1b8}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500}
+.chip.on{background:var(--em);border-color:var(--em);color:#0b2540;font-weight:700}
+/* U2 */
+.vmct{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.stk{display:flex;flex-direction:column;gap:4px}
+.stk .r{display:flex;gap:4px}.stk .r>div{flex:1;padding:7px 4px;text-align:center;font-size:13px;border:2px solid #0b2540;color:#0b2540;font-weight:500}
+.l-app{background:#fff}.l-lib{background:#fff1b8}.l-os{background:#fbd5b7}.l-rt{background:var(--em)}.l-hw{background:#0b2540!important;color:#eef4fb!important}.l-host{background:#a9cdf0}
+.stk .r>div.hot{outline:3px solid var(--pkl);outline-offset:1px}
+.ram{display:flex;overflow:hidden;height:38px;border:2px solid var(--ink);margin:4px 0 2px;background:var(--card)}
+.ram>div{border-right:1px solid var(--bg);height:100%}
+.ram .os{background:#0b2540}.ram .vm{background:#fbd5b7}.ram .vma{background:#fff1b8}.ram .ct{background:var(--em)}
+/* U3 */
+.arch{display:flex;flex-direction:column;gap:10px}
+.mono{border:3px solid var(--ink);padding:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card)}
+.mono .db,.micro .db{grid-column:1/-1;text-align:center;font-size:13px;border:2px dashed var(--ink);padding:6px}
+.micro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.svc{border:2px solid var(--ink);padding:10px 6px;text-align:center;font-weight:700;font-size:14px;background:var(--bg);transition:background .3s}
+.svc small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.micro .svc .mdb{margin-top:6px;border:1px dashed var(--ink);font-size:11px;font-weight:500;padding:2px}
+.gw{border:2px solid var(--ink);text-align:center;padding:6px;font-weight:700;background:#fff1b8;color:#0b2540}
+.st-dep{background:#ffe07a!important;color:#0b2540}.st-down{background:var(--bad)!important;color:#fff}.st-deg{background:#fff1b8!important;color:#0b2540}
+.st-down small,.st-dep small,.st-deg small{color:inherit}
+/* U4 */
+.cp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.box{border:2px solid var(--ink);padding:10px}.box>h3{font-size:15px;margin-bottom:8px}
+.part{font:inherit;font-size:14px;display:block;width:100%;text-align:left;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px 10px;margin-bottom:6px;cursor:pointer;min-height:44px;font-weight:700}
+.part.hot{background:var(--em);border-color:var(--em);color:#0b2540}
+.part.sel{outline:3px solid var(--pkl)}
+.kctl{grid-column:1/-1}
+.nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.node{border:2px solid var(--ink);padding:8px;background:var(--card);min-height:150px}
+.node.down{border-style:dashed;opacity:.55}
+.node h4{margin:0 0 2px;font-size:14px}.node .s{font-size:12px;color:var(--mute);margin-bottom:6px}
+.cpu{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.slot{height:44px;border:1px dashed var(--soft)}
+.pod{font-size:11px;line-height:1.1;padding:3px;color:#0b2540;overflow:hidden;font-weight:700;display:flex;flex-direction:column;justify-content:center}
+.pod.cur{background:var(--em)}.pod.old{background:#fff1b8}.pod.cr{background-image:repeating-linear-gradient(45deg,transparent 0 6px,rgb(255 255 255/.6) 6px 12px)}
+.pend{display:flex;gap:4px;flex-wrap:wrap;min-height:30px;align-items:center;border:2px dashed var(--bad);padding:4px;margin-top:10px;font-size:13px}
+.pend .pod{width:72px;height:30px}
+.log{background:#0b2540;color:#d6e8ff;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;height:150px;overflow:auto;margin-top:10px;white-space:pre-wrap}
+.kst{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre;margin:6px 0 10px}
+/* U5 */
+.pipe{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px 0}
+.stg{border:2px solid var(--ink);padding:8px 4px;text-align:center;font-size:13px;font-weight:700;min-height:64px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.stg.run{background:#ffe07a;color:#0b2540}.stg.ok{background:var(--em);color:#0b2540}.stg.fail{background:var(--bad);color:#fff}
+.gitops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.gitops .box b{font-size:28px;display:block}
+.sync{font-weight:800}.sync.ok{color:var(--emd)}.sync.bad{color:var(--bad)}
+.dora{display:flex;flex-direction:column;gap:0;border-top:2px solid var(--ink)}
+.dr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 120px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)}
+.dr b{font-size:22px;white-space:nowrap}
+.band-t{font-weight:800;padding:4px 8px;text-align:center;font-size:14px;color:#0b2540}
+.b-Elite{background:var(--em)}.b-High{background:#a9cdf0}.b-Medium{background:#fff1b8}.b-Low{background:var(--bad);color:#fff}
+/* U6 */
+.bus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:stretch}
+.subr{border:2px solid var(--ink);padding:8px 10px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.subr.off{border-style:dashed;background:var(--card)}
+.subr .n{font-weight:800}.subr .c{font-size:13px;color:var(--mute)}
+.dots{display:flex;gap:3px;flex-wrap:wrap;max-width:110px}.dots i{width:9px;height:9px;background:var(--pkl);border-radius:50%}
+.flash{animation:fl .6s}
+@keyframes fl{from{background:var(--em)}}
+/* U7 */
+.wf{display:flex;flex-direction:column;gap:6px}
+.sp{display:grid;grid-template-columns:120px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
+.sp .tr{position:relative;height:22px;background:var(--card)}
+.sp .bar{position:absolute;top:0;bottom:0;background:var(--em)}
+.sp .bar.err{background:var(--bad)}.sp .bar.slow{background:var(--warn)}
+.sp span:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.gs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px;border-top:2px solid var(--ink);margin-top:14px}
+.logs{background:#0b2540;color:#d6e8ff;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;margin-top:12px;overflow-x:auto;white-space:pre}
+.logs .e{color:#ff8fa3}.logs .w{color:#ffd27a}
+/* U8 */
+.rbac{border-collapse:collapse;width:100%;font-size:14px}
+.rbac th,.rbac td{border-bottom:1px solid var(--soft);padding:4px 6px;text-align:center}
+.rbac th:first-child,.rbac td:first-child{text-align:left;font-weight:700}
+.rbac input{width:22px;height:22px;accent-color:var(--emd)}
+.tests{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+.tests td,.tests th{border-bottom:1px solid var(--soft);padding:7px 6px;text-align:left;vertical-align:top}
+.v-ok{color:var(--emd);font-weight:800}.v-bad{color:var(--bad);font-weight:800}.v-warn{color:var(--warn);font-weight:800}
+.bk{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bkr{display:grid;grid-template-columns:120px minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14px}
+.bkr .m{height:22px;background:var(--card)}.bkr .m i{display:block;height:100%;background:var(--em)}
+.bkr span:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.big{font-size:clamp(36px,6vw,56px);font-weight:800;line-height:1;white-space:nowrap}
+/* animations */
+.cv{position:relative;width:100%;border:2px solid var(--ink);background:var(--card)}.cv canvas{position:absolute;left:0;top:0}
+.abar,.actl{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.actl{border-top:1px solid var(--soft);padding-top:8px}.actl .rg{width:min(230px,100%)}.actl .sl{margin:0;flex-direction:row;align-items:center;gap:8px}.actl .lg{width:100%;margin:0}
+.spd{display:flex;gap:6px;align-items:center;font-size:15px;font-weight:500}
+.acap{font-weight:700;font-size:17px;min-height:3.2em;margin:12px 0 0;max-width:none;border-left:6px solid var(--em);padding:2px 0 2px 12px}
+/* quiz */
+.q{border-top:1px solid var(--soft);padding:14px 0}
+.q p{font-weight:700;margin:0 0 8px}
+.opts{display:flex;flex-direction:column;gap:6px;max-width:720px}
+.opt{font:inherit;text-align:left;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:10px 12px;cursor:pointer;min-height:44px}
+.opt.right{background:var(--em);border-color:var(--em);color:#0b2540;font-weight:700}.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{margin-top:8px;font-size:15px}
+.refs{font-size:14px;color:var(--mute)}.refs li{margin:3px 0}
+.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pn a{font-weight:800;text-decoration:none;border:2px solid var(--ink);padding:10px 16px;min-height:44px}
+footer{background:var(--em);color:#0b2540;font-size:14px}
+@media(max-width:860px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}.how div:nth-child(3){padding-left:0;border-left:0}.bench,.cols,.hero{grid-template-columns:minmax(0,1fr)}.bus{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.how{grid-template-columns:minmax(0,1fr)}.how div+div{padding-left:0;border-left:0;border-top:1px solid var(--soft)}
+.srm{grid-template-columns:repeat(5,minmax(58px,1fr));overflow-x:auto}.srm .c{font-size:10.5px;padding:4px 2px}
+.vmct,.cp{grid-template-columns:minmax(0,1fr)}.mono,.micro{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pipe{grid-template-columns:repeat(4,minmax(0,1fr))}.gitops{grid-template-columns:minmax(0,1fr)}
+.sp{grid-template-columns:86px minmax(0,1fr) 56px;font-size:13px}.gs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dr{grid-template-columns:minmax(0,1fr) 96px}.dr .mtr{grid-column:1/-1}.bkr{grid-template-columns:90px minmax(0,1fr) 92px}
+.stackpic{grid-template-columns:40px minmax(0,1fr) 40px}.pillar{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.tb{position:sticky;top:0;z-index:40;height:64px;background:var(--blue);color:#fff;border-bottom:4px solid var(--gold);display:flex;align-items:center;gap:12px;padding:0 max(2vw,12px)}
+.mb{display:none;background:none;border:1.5px solid rgb(255 255 255/.5);color:#fff;border-radius:8px;min-width:44px;min-height:44px;font-size:20px;cursor:pointer}
+.brandm{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;min-width:0}
+.mark{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#0b2540;display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--orange);flex:none}
+.brandm span{font-weight:800;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brandm small{display:block;font-weight:500;font-size:12.5px;opacity:.9}
+.tbp{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+.shell{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:calc(100vh - 64px)}
+.side{position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;border-right:1px solid var(--soft);background:var(--side);padding-bottom:30px}
+.sh{padding:18px 16px 12px}.sh h2{font-size:17px;margin-bottom:10px}.sh .note{margin:6px 0 0}
+.bar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--orange);border-radius:8px}.bar.sm{height:6px;margin-top:12px}
+.unit-s{border-top:1px solid var(--soft)}
+.unit-s summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:28px minmax(0,1fr) 16px;gap:10px;align-items:start;min-height:44px}
+.unit-s summary::-webkit-details-marker{display:none}.unit-s summary:hover{background:var(--card)}
+.unit-s summary b{display:block;font-size:15px;line-height:1.3}.unit-s summary small{color:var(--mute);font-size:13px}
+.chev{transition:transform .2s;color:var(--mute)}.unit-s[open] .chev{transform:rotate(180deg)}
+.num{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}.num.full{background:var(--em)}
+.lrow{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:9px 16px 9px 50px;text-decoration:none;color:var(--ink);font-size:14.5px;line-height:1.35;min-height:44px;border-left:4px solid transparent}
+.lrow.home{padding-left:16px;border-top:1px solid var(--soft);font-weight:700}
+.lrow:hover{background:var(--card)}.lrow.cur{background:var(--pk);border-left-color:var(--orange);font-weight:700}
+.lrow small{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:12.5px;font-weight:500;margin-top:2px}
+.dn{width:20px;height:20px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;margin-top:1px}.dn.on{background:var(--em);border-color:var(--em)}
+#main{padding:clamp(18px,3vw,36px) clamp(16px,3.5vw,48px) 60px;min-width:0}.mw{max-width:1120px;margin:0 auto}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap}.crumb a{color:var(--blued);font-weight:600}
+.lhead{margin-bottom:20px}.lhead h1{margin:10px 0 6px;font-size:clamp(28px,3.6vw,40px)}.ld{font-size:17px;color:var(--mute)}
+.kind{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--card);color:var(--blued)}
+.lnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--soft);margin-top:28px;padding-top:16px}
+.btn{border-radius:8px;border-width:1.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#0b2540}.btn.big{min-height:50px;padding:0 22px;font-size:17px;width:100%}
+.btn.done{background:var(--card);border-color:var(--em);color:var(--emd)}
+select{border-radius:8px;border-width:1.5px}
+.tabs{display:flex;border-bottom:2px solid var(--soft);margin-top:30px;overflow-x:auto}
+.tab{font:inherit;font-weight:700;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 16px;min-height:44px;color:var(--mute);cursor:pointer;flex:none}.tab.on{color:var(--ink);border-color:var(--orange)}
+.tabp{padding:14px 0}.tabp h3{margin:16px 0 6px}
+textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:12px;border:1.5px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:6px}
+.keys li{border-radius:999px;border:1.5px solid var(--blue);color:var(--blued)}
+.panel{border:1px solid var(--soft);border-radius:12px}.cv{border:1px solid var(--soft);border-radius:10px;overflow:hidden}
+.sdesc{border-left-color:var(--orange);border-radius:0 8px 8px 0}.explain,.acap{border-left-color:var(--orange)}
+.opt{border-radius:8px;border-width:1.5px}.opt.right{background:var(--em);border-color:var(--em);color:#fff}.qs{font-weight:800;color:var(--emd)}
+.mets{border-top-color:var(--soft)}.met b{color:var(--ink)}
+.hero2{background:var(--blue);color:#fff;border-radius:16px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;position:relative;overflow:hidden;border-bottom:6px solid var(--gold)}
+.hero2::after{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;border:26px solid rgb(253 199 0/.22);pointer-events:none}
+.hero2 h1{font-size:clamp(32px,4.6vw,50px);color:#fff}.eyebrow{font-size:14px;font-weight:600;opacity:.92;margin:0 0 10px}.hl{font-size:18px;opacity:.95}
+.facts{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}.facts li{background:rgb(255 255 255/.14);border-radius:999px;padding:6px 14px;font-size:14px}
+.pcard{background:#fff;color:#1c2430;border-radius:14px;padding:22px;position:relative;z-index:1;box-shadow:0 12px 30px rgb(0 0 0/.18)}.pcard .note{color:#5a6270}
+.pr{display:flex;gap:16px;align-items:center}.pr b{display:block;font-size:34px;line-height:1}.pr span{color:#5a6270;font-size:14px}.upn{font-weight:700;margin:0 0 14px}
+.blk{margin-top:40px}.blk h2{margin-bottom:16px}
+.learn{list-style:none;padding:20px 22px;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;border:1px solid var(--soft);border-radius:12px}
+.learn li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;color:var(--ink)}.learn svg{color:var(--em);margin-top:4px}
+.mods{display:flex;flex-direction:column;gap:14px}
+.mod{border:1px solid var(--soft);border-radius:14px;padding:20px;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--bg)}
+.mod:hover{border-color:var(--blue)}.mod h3{font-size:19px}.mod h3 a{text-decoration:none}.mod h3 a:hover{color:var(--blued)}.mod p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.bn{width:56px;height:56px;border-radius:14px;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px;box-shadow:inset 0 -4px 0 rgb(0 0 0/.15)}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chips2 a{display:inline-flex;gap:5px;align-items:center;font-size:13px;font-weight:600;text-decoration:none;padding:4px 10px;border-radius:999px;background:var(--card);color:var(--blued);min-height:30px}.chips2 a.ok{background:light-dark(#e3f4e6,#143a20);color:var(--emd)}
+.foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--soft);font-size:14px;color:var(--mute)}
+.scrim{display:none}
+@media(max-width:900px){.mb{display:block}.shell{grid-template-columns:minmax(0,1fr)}
+.side{position:fixed;left:0;top:64px;z-index:35;width:min(340px,88vw);transform:translateX(-105%);transition:transform .25s;box-shadow:8px 0 24px rgb(0 0 0/.2)}
+body.nav-open .side{transform:none}body.nav-open .scrim{display:block;position:fixed;inset:64px 0 0;background:rgb(0 0 0/.35);z-index:30}
+.hero2{grid-template-columns:minmax(0,1fr)}.learn{grid-template-columns:minmax(0,1fr)}.mod{grid-template-columns:44px minmax(0,1fr);align-items:start}.mod>.btn{grid-column:1/-1}.bn{width:44px;height:44px;font-size:19px;border-radius:10px}}
+@media(max-width:560px){.brandm small{display:none}.tbp span{display:none}.lnav .btn{flex:1 1 40%}#mk{order:-1;flex-basis:100%}}
+</style></head><body>
+<header class="tb"><button class="mb" id="mb" aria-label="Course content">☰</button><a class="brandm" href="#"><span class="mark">CAD</span><span>Cloud Applications Development<small>BSIS 3 · WVSU College of ICT · Interactive Lab</small></span></a><div class="tbp" id="tbp"></div></header>
+<div class="shell"><aside class="side" id="side" aria-label="Course content"></aside><main id="main"></main></div><div class="scrim" id="scrim"></div><span id="probe" hidden></span>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+let timers=[];const every=(f,ms)=>{const t=setInterval(f,ms);timers.push(t);return t};const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rng=s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
+const peso=v=>'₱'+Math.round(v).toLocaleString('en-PH');
+const fN=v=>v>=1e4?(v/1000).toFixed(0)+'k':v>=1000?(v/1000).toFixed(1)+'k':v<10&&v%1?v.toFixed(1):Math.round(v)+'';
+const pct=(v,d=1)=>(v*100).toFixed(d)+'%';
+const val=id=>{const e=document.getElementById(id);return e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value};
+function setv(id,x){const e=document.getElementById(id);if(!e)return;if(e.type==='checkbox')e.checked=!!x;else e.value=x;const o=document.getElementById(id+'-o');if(o)o.textContent=x+(e.dataset.u||'')}
+const rg=(id,l,mn,mx,st,v,u='')=>`<label class="rg"><span class="t">${l}<output id="${id}-o">${v}${u}</output></span><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}" data-u="${u}"></label>`;
+const sl=(id,l,o)=>`<label class="sl">${l}<select id="${id}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
+const ck=(id,l,on)=>`<label class="ck"><input type="checkbox" id="${id}" ${on?'checked':''}>${l}</label>`;
+const met=(l,v,c='')=>`<div class="met ${c}"><b>${v}</b>${l}</div>`;
+const lg=s=>`<div class="lg">${s.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('')}</div>`;
+function plot(fig,cfg){fig._c=cfg;if(!fig._ro){fig._ro=new ResizeObserver(()=>draw(fig));fig._ro.observe(fig)}draw(fig)}
+function draw(fig){const c=fig._c,s=fig.querySelector('svg');if(!c||!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+const L=W<520?36:48,R=10,T=10,B=24,n=c.s[0].d.length,ym=c.ymax||Math.max(1,...c.s.flatMap(x=>x.d))*1.12;
+const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(1-clamp(v,0,ym)/ym);let g='';
+for(let k=0;k<=4;k++){const v=ym*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" class="gl"/><text x="${L-6}" y="${y+4}" text-anchor="end" class="tk">${fN(v)}${c.yu||''}</text>`}
+const nt=W<520?3:6;for(let k=0;k<=nt;k++){const i=Math.round((n-1)*k/nt);g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${k==0?'start':k==nt?'end':'middle'}" class="tk">${c.xt?c.xt(i):i}</text>`}
+for(const r of c.s){const p=r.d.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1));
+if(r.a)g+=`<path d="M${X(0)},${Y(0)}L${p.join('L')}L${X(n-1)},${Y(0)}Z" style="fill:${r.c};opacity:.2"/>`;
+g+=`<polyline points="${p.join(' ')}" style="fill:none;stroke:${r.c};stroke-width:${r.w||2.5}${r.dash?';stroke-dasharray:6 5':''}" stroke-linejoin="round"/>`}
+s.innerHTML=g}
+function shell(el,o){
+el.innerHTML=`<div class="scen"><span class="lbl">Scenarios</span>${o.scen.map((s,i)=>`<button class="btn sc" data-i="${i}">${s.n}</button>`).join('')}</div>
+<p class="sdesc"></p><div class="bench"><div class="ctl">${o.ctrls}</div><div class="out">${o.out}</div></div>
+<div class="try"><b>Try this</b><ol>${o.tries.map(t=>`<li>${t}</li>`).join('')}</ol></div>`;
+const ctl=$('.ctl',el);
+ctl.addEventListener('input',e=>{const t=e.target;if(t.type==='range')setv(t.id,t.value);if(t.type!=='checkbox'&&t.tagName!=='SELECT')o.run(t.id)});
+ctl.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'||t.tagName==='SELECT')o.run(t.id)});
+const go=i=>{const s=o.scen[i];for(const k in s.set)setv(k,s.set[k]);$$('.sc',el).forEach((b,j)=>b.classList.toggle('on',j==i));$('.sdesc',el).textContent=s.d;o.run('scen')};
+$$('.sc',el).forEach(b=>b.onclick=()=>go(+b.dataset.i));go(0)}
+const R={};
+
+/* ---------- UNIT 1 ---------- */
+const LAY=['Applications','Data','Runtime','Middleware','Operating system','Virtualization','Servers','Storage','Networking'];
+const MOD=[['On-prem',0,'You run everything: buy the hardware, patch the OS, handle power, cooling and failures. Full control, full responsibility, capacity bought up front.'],
+['IaaS',4,'The provider rents you virtual machines, disks and networks. You install and patch the OS and everything above it. Examples: Amazon EC2, Google Compute Engine, OpenStack.'],
+['PaaS',7,'You push code; the provider runs the OS, runtime and scaling. You still own the application and its data. Examples: Heroku, Google App Engine, Cloud Foundry.'],
+['FaaS',7,'Like PaaS, but the unit is a single function triggered by events. It scales to zero and you pay per invocation. Examples: AWS Lambda, Knative Functions.'],
+['SaaS',9,'You use a finished application. The provider runs every layer — but you still decide who gets access and you remain accountable for your data under RA 10173. Examples: Google Workspace, Canvas LMS.']];
+const NIST=[['On-demand self-service','Provision servers or storage yourself, through a console or API, without calling anyone.'],['Broad network access','Capabilities are reached over the network from phones, laptops and other services.'],['Resource pooling','The provider serves many tenants from shared hardware, assigned and reassigned on demand.'],['Rapid elasticity','Capacity grows and shrinks quickly — often automatically — to match demand.'],['Measured service','Usage is metered (vCPU-hours, GB-months, requests), so you pay for what you use.']];
+R.u1={vis(el){
+el.innerHTML=`<div class="cols"><div><div class="srm" id="srm"></div>${lg([{n:'Provider manages',c:'var(--em)'},{n:'You manage',c:'#fff1b8'}])}</div><div class="explain" id="srmx"></div></div>
+<h3 style="margin-top:24px">NIST SP 800-145: five essential characteristics</h3><div class="chips" id="nist">${NIST.map((n,i)=>`<button class="chip" data-i="${i}">${n[0]}</button>`).join('')}</div><p id="nistx" class="note" style="margin-top:10px">Tap a characteristic to see what it means in practice.</p>`;
+const pick=i=>{$('#srm').innerHTML=MOD.map((m,j)=>`<button class="${j==i?'on':''}" data-i="${j}" aria-pressed="${j==i}"><span class="hd">${m[0]}</span>${LAY.map((l,k)=>`<span class="c ${k>=9-m[1]?'p':'y'}">${l}</span>`).join('')}</button>`).join('');
+$('#srmx').innerHTML=`<h3>${MOD[i][0]}: you manage ${9-MOD[i][1]} of 9 layers</h3><p>${MOD[i][2]}</p>`;$$('#srm button').forEach(b=>b.onclick=()=>pick(+b.dataset.i))};pick(1);
+$$('#nist .chip').forEach(b=>b.onclick=()=>{$$('#nist .chip').forEach(x=>x.classList.toggle('on',x==b));$('#nistx').textContent=NIST[b.dataset.i][1]})},
+lab(el){
+const dem=(p,i)=>{const h=i%24,d=i>=24,on=h>=8&&h<18,w=on?40+28*Math.sin((h-8)/10*Math.PI):0;
+return p=='office'?12+w:p=='enroll'?12+w*(d&&h>=8&&h<16?3.4:1):p=='viral'?22+(i>=30?Math.round(200*Math.exp(-(i-30)/5)):0):70};
+shell(el,{scen:[{n:'Office-hours app',d:'A campus portal busy from 8 AM to 6 PM, quiet at night. Fixed servers sit idle half the day.',set:{k1p:'office',k1f:4,k1l:1}},
+{n:'Enrollment week',d:'Day 2 is enrollment: demand triples for the morning. The fixed pool sized for a normal day turns students away.',set:{k1p:'enroll',k1f:4,k1l:1}},
+{n:'Viral post',d:'A post about the shop goes viral at hour 30. Demand jumps 10× then decays. Watch how autoscaling lag costs requests.',set:{k1p:'viral',k1f:3,k1l:2}},
+{n:'Steady batch',d:'Flat, predictable load all day. Here owned hardware can be the cheaper choice.',set:{k1p:'batch',k1f:4,k1l:1}}],
+ctrls:sl('k1p','Demand pattern',[['office','Office hours'],['enroll','Enrollment spike'],['viral','Viral spike'],['batch','Steady batch']])+rg('k1f','Fixed servers (on-prem)',1,14,1,4)+rg('k1l','Autoscaling lag',0,4,1,1,' h')+rg('k1m','Minimum cloud servers',1,4,1,1)+rg('k1c','Cloud price per server-hour',10,80,5,40,'')+rg('k1o','On-prem cost per server-hour',5,60,5,25,'')+`<p class="note">One server handles 20 requests per second. Costs in pesos are illustrative.</p>`,
+out:`${lg([{n:'Demand (req/s)',c:'var(--ink)'},{n:'Fixed capacity',c:'var(--pkl)'},{n:'Elastic capacity',c:'var(--emd)'}])}<div class="fig" id="k1g"><svg></svg></div><div id="k1m"></div>`,
+tries:['In “Enrollment week”, how many fixed servers do you need to drop zero requests? What does that do to idle capacity?','Set autoscaling lag to 0, then 4, in “Viral post”. Why does a slow scaler lose requests even with unlimited cloud capacity?','Find the cloud price where fixed servers become cheaper for “Steady batch”.'],
+run(){const p=val('k1p'),F=val('k1f'),lag=val('k1l'),mn=val('k1m'),cp=val('k1c'),op=val('k1o'),n=48;
+const d=[...Array(n)].map((_,i)=>dem(p,i)),need=d.map(x=>Math.max(mn,Math.ceil(x/20))),el2=d.map((_,i)=>need[Math.max(0,i-lag)]*20),fx=d.map(()=>F*20);
+const st=c=>{let D=0,I=0,T=0,C=0;d.forEach((x,i)=>{D+=Math.max(0,x-c[i]);I+=Math.max(0,c[i]-x);T+=x;C+=c[i]});return{dr:D/T,id:I/C,sh:C/20}};
+const a=st(fx),b=st(el2);
+plot($('#k1g'),{s:[{d,c:'var(--ink)',a:1,w:1.5},{d:fx,c:'var(--pkl)',dash:1},{d:el2,c:'var(--emd)'}],xt:i=>(i<24?'D1 ':'D2 ')+(i%24)+'h'});
+$('#k1m').innerHTML=`<div class="mets">${met('Fixed: requests dropped',pct(a.dr),a.dr>.01?'bad':'good')}${met('Fixed: idle capacity',pct(a.id,0),a.id>.5?'warn':'')}${met('Fixed: cost, 48 h',peso(a.sh*op))}</div><div class="mets">${met('Elastic: requests dropped',pct(b.dr),b.dr>.01?'bad':'good')}${met('Elastic: idle capacity',pct(b.id,0),b.id>.5?'warn':'')}${met('Elastic: cost, 48 h',peso(b.sh*cp))}</div>`}})}};
+
+/* ---------- UNIT 2 ---------- */
+const PRIM={ns:['Namespaces','Give each container its own view of process IDs (pid), network (net), mounts (mnt), hostname (uts), IPC and users. The container thinks it is alone.','lsns            # list namespaces on the host\nsudo unshare --pid --fork --mount-proc bash\nps aux          # only bash and ps are visible'],
+cg:['cgroups','Control groups cap and account for CPU, memory and I/O per container, so one noisy app cannot starve the host.','docker run -d --memory=256m --cpus=0.5 nginx\ncat /sys/fs/cgroup/memory.max'],
+ov:['Union filesystem (overlayfs)','Images are stacked read-only layers plus one thin writable layer. Ten containers from one image share the same base layers on disk.','docker image history nginx\ndocker run --rm alpine cat /etc/os-release'],
+kn:['Shared kernel','Containers are ordinary Linux processes on one kernel. That is why they start in about a second — and why a kernel bug affects all of them.','uname -r                       # on the host\ndocker run --rm alpine uname -r # same kernel']};
+R.u2={vis(el){
+el.innerHTML=`<div class="cols"><div class="vmct"><div><h3 style="margin-bottom:8px">Virtual machines</h3><div class="stk">
+<div class="r"><div class="l-app">App A</div><div class="l-app">App B</div><div class="l-app">App C</div></div>
+<div class="r"><div class="l-lib">Bins/libs</div><div class="l-lib">Bins/libs</div><div class="l-lib">Bins/libs</div></div>
+<div class="r"><div class="l-os">Guest OS</div><div class="l-os">Guest OS</div><div class="l-os">Guest OS</div></div>
+<div class="r"><div class="l-rt">Hypervisor (KVM)</div></div><div class="r"><div class="l-host">Host OS</div></div><div class="r"><div class="l-hw">Hardware</div></div></div></div>
+<div><h3 style="margin-bottom:8px">Containers</h3><div class="stk">
+<div class="r"><div class="l-app">App A</div><div class="l-app">App B</div><div class="l-app">App C</div></div>
+<div class="r"><div class="l-lib" data-h="ov">Bins/libs</div><div class="l-lib" data-h="ov">Bins/libs</div><div class="l-lib" data-h="ov">Bins/libs</div></div>
+<div class="r"><div class="l-rt" data-h="ns cg">Container runtime (containerd)</div></div><div class="r"><div class="l-host" data-h="kn">Host OS — one shared Linux kernel</div></div><div class="r"><div class="l-hw">Hardware</div></div></div></div></div>
+<div><div class="explain" id="k2x"><h3>Linux makes containers possible</h3><p>Pick a kernel feature to see which layer it lives in and a command to try in the lab VM.</p></div>
+<div class="chips">${Object.entries(PRIM).map(([k,v])=>`<button class="chip" data-k="${k}">${v[0]}</button>`).join('')}</div></div></div>`;
+$$('.chip',el).forEach(b=>b.onclick=()=>{const k=b.dataset.k,p=PRIM[k];$$('.chip',el).forEach(x=>x.classList.toggle('on',x==b));
+$$('[data-h]',el).forEach(x=>x.classList.toggle('hot',x.dataset.h.split(' ').includes(k)));
+$('#k2x').innerHTML=`<h3>${p[0]}</h3><p>${p[1]}</p><pre>${p[2]}</pre>`})},
+lab(el){shell(el,{scen:[{n:'Lab PC, 16 GB',d:'A lab desktop with 16 GB RAM must host 10 student apps of 256 MB each.',set:{k2h:16,k2a:256,k2n:10,k2v:1024,k2c:30}},
+{n:'Raspberry Pi, 4 GB',d:'A 4 GB single-board computer at the barangay hall runs 6 small services of 128 MB.',set:{k2h:4,k2a:128,k2n:6,k2v:512,k2c:20}},
+{n:'Department server',d:'A 64 GB server hosting 40 microservices of 512 MB.',set:{k2h:64,k2a:512,k2n:40,k2v:1024,k2c:30}}],
+ctrls:rg('k2h','Host RAM',4,64,4,16,' GB')+rg('k2a','RAM per app',64,2048,64,256,' MB')+rg('k2n','Instances wanted',1,40,1,10)+rg('k2v','Guest OS overhead per VM',256,2048,128,1024,' MB')+rg('k2c','Runtime overhead per container',5,100,5,30,' MB')+`<p class="note">1 GB is reserved for the host OS. Boot and disk figures are typical, not measured.</p>`,
+out:`<h3>Virtual machines</h3><div class="ram" id="k2rv"></div><p class="note" id="k2tv"></p><h3 style="margin-top:14px">Containers</h3><div class="ram" id="k2rc"></div><p class="note" id="k2tc"></p>${lg([{n:'Host OS',c:'#0b2540'},{n:'Guest OS',c:'#fbd5b7'},{n:'App in VM',c:'#fff1b8'},{n:'Container',c:'var(--em)'}])}<div id="k2m"></div>`,
+tries:['On the Raspberry Pi, how many VMs fit? How many containers?','Raise RAM per app to 2048 MB. Does the gap between VMs and containers shrink? Why?','Explain why the disk figure for containers barely grows with more instances.'],
+run(){const H=val('k2h')*1024,a=val('k2a'),N=val('k2n'),vo=val('k2v'),co=val('k2c'),free=H-1024;
+const fv=Math.floor(free/(a+vo)),fc=Math.floor(free/(a+co)),pv=Math.min(N,fv),pc=Math.min(N,fc),w=x=>(x/H*100).toFixed(3)+'%';
+let v=`<div class="os" style="width:${w(1024)}" title="Host OS"></div>`;for(let i=0;i<pv;i++)v+=`<div class="vm" style="width:${w(vo)}"></div><div class="vma" style="width:${w(a)}"></div>`;
+let c=`<div class="os" style="width:${w(1024)}"></div>`;for(let i=0;i<pc;i++)c+=`<div class="ct" style="width:${w(a+co)}"></div>`;
+$('#k2rv').innerHTML=v;$('#k2rc').innerHTML=c;
+$('#k2tv').innerHTML=`${pv} of ${N} running, ${((1024+pv*(a+vo))/1024).toFixed(1)} GB used${N>fv?` · <b style="color:var(--bad)">${N-fv} will not fit</b>`:''}`;
+$('#k2tc').innerHTML=`${pc} of ${N} running, ${((1024+pc*(a+co))/1024).toFixed(1)} GB used${N>fc?` · <b style="color:var(--bad)">${N-fc} will not fit</b>`:''}`;
+$('#k2m').innerHTML=`<div class="mets">${met('Max VMs on this host',fv,fv<N?'bad':'good')}${met('Max containers on this host',fc,fc<N?'bad':'good')}${met('Typical start time',`~45 s vs ~1 s`)}${met('Disk for '+N+' instances',`${(N*2.2).toFixed(0)} GB vs ${(0.12+N*0.02).toFixed(2)} GB`)}</div>`}})}};
+
+/* ---------- UNIT 3 ---------- */
+const MODS=[['Catalog','products & prices'],['Cart','items per user'],['Orders','checkout'],['Payments','GCash, cards']];
+R.u3={vis(el){let mode='micro',st=[0,0,0,0],msg='Pick an architecture, then ship a change or break something.';
+el.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn" data-m="mono">Monolith</button><button class="btn" data-m="micro">Microservices</button><span style="flex:1"></span><button class="btn pri" id="k3d">Ship a change to Cart</button><button class="btn" id="k3c">Crash Payments</button><button class="btn" id="k3r">Reset</button></div><div class="cols"><div id="k3a"></div><div class="explain" id="k3x"></div></div>`;
+const S=['ok','dep','down','deg'],L=['Running','Redeploying…','DOWN','Degraded: pay later'];
+const ren=()=>{$$('[data-m]',el).forEach(b=>b.classList.toggle('on',b.dataset.m==mode));
+const box=(m,i)=>`<div class="svc st-${S[st[i]]}">${m[0]}<small>${st[i]?L[st[i]]:m[1]}</small>${mode=='micro'?`<div class="mdb">${m[0].toLowerCase()} DB</div>`:''}</div>`;
+$('#k3a').innerHTML=mode=='mono'?`<div class="arch"><div class="gw">Load balancer</div><div class="mono">${MODS.map(box).join('')}<div class="db">One shared database</div></div><p class="note">One codebase, one process, one deployable.</p></div>`
+:`<div class="arch"><div class="gw">API gateway</div><div class="micro">${MODS.map(box).join('')}</div><p class="note">Each service has its own codebase, container and data.</p></div>`;$('#k3x').innerHTML=msg};
+$$('[data-m]',el).forEach(b=>b.onclick=()=>{mode=b.dataset.m;st=[0,0,0,0];msg='Architecture switched. Try the same two actions again and compare.';ren()});
+$('#k3d').onclick=()=>{st=mode=='mono'?[1,1,1,1]:[0,1,0,0];msg=mode=='mono'?'<h3>Blast radius: everything</h3><p>One line changed in Cart, but the whole app is rebuilt, retested and restarted. All four modules blink during the deploy.</p>':'<h3>Blast radius: one service</h3><p>Only the Cart container is rebuilt and rolled out. Catalog, Orders and Payments keep serving traffic — teams ship independently.</p>';ren();later(()=>{st=st.map(x=>x==1?0:x);ren()},1600)};
+$('#k3c').onclick=()=>{st=mode=='mono'?[2,2,2,2]:[0,0,3,2];msg=mode=='mono'?'<h3>One crash, total outage</h3><p>A memory leak in the payments module kills the single process. Nobody can even browse the catalog.</p>':'<h3>Failure is isolated</h3><p>Payments is down, but Catalog and Cart still work and Orders falls back to “pay later”. This only works if callers use timeouts and circuit breakers — try the lab below.</p>';ren()};
+$('#k3r').onclick=()=>{st=[0,0,0,0];msg='Reset. All services running.';ren()};ren()},
+lab(el){shell(el,{scen:[{n:'Healthy',d:'Payments answers in about 120 ms and rarely fails. Everything looks fine.',set:{k3f:2,k3l:120,k3t:1000,k3r:1,k3b:false,k3q:12,k3k:30}},
+{n:'Slow payments',d:'Payments slows to 1.5 s and Orders waits up to 3 s. Few errors, but users wait — and threads pile up.',set:{k3f:5,k3l:1500,k3t:3000,k3r:2,k3b:false,k3q:12,k3k:30}},
+{n:'Retry storm',d:'Payments fails 40% of calls. Orders retries 3 times with no breaker, multiplying load until Payments is overloaded.',set:{k3f:40,k3l:300,k3t:1000,k3r:3,k3b:false,k3q:12,k3k:30}},
+{n:'Breaker saves the day',d:'Same failure as the retry storm, but with a circuit breaker. When it opens, Orders fails fast with a “pay later” fallback.',set:{k3f:40,k3l:300,k3t:1000,k3r:3,k3b:true,k3q:12,k3k:30}}],
+ctrls:rg('k3q','Orders per second',4,30,1,12)+rg('k3f','Payments failure rate',0,90,1,2,'%')+rg('k3l','Payments latency',50,2000,50,120,' ms')+rg('k3k','Payments capacity',10,60,5,30,'/s')+rg('k3t','Client timeout',100,3000,100,1000,' ms')+rg('k3r','Retries per call',0,3,1,1)+ck('k3b','Circuit breaker (opens at 50% failures, 4 s cool-down)'),
+out:`${lg([{n:'Orders completed %',c:'var(--emd)'},{n:'Payments load % of capacity',c:'var(--pkl)'},{n:'Fallback “pay later” %',c:'var(--warn)'}])}<div class="fig" id="k3g"><svg></svg></div><div id="k3m"></div>`,
+tries:['In “Retry storm”, set retries to 0. Why does success go up when you retry less?','Lower the client timeout in “Slow payments” to 800 ms. What do users gain and what do they lose?','With the breaker on, what happens to Payments load each time the breaker opens?'],
+run(){const q=val('k3q'),fp=val('k3f')/100,lt=val('k3l'),cap=val('k3k'),to=val('k3t'),rt=val('k3r'),cb=val('k3b'),r=rng(11),T=60;
+let open=0,hist=[],prev=0,OK=0,FB=0,FL=0,LAT=0,CALLS=0;const ok=[],ld=[],fb=[];
+for(let t=0;t<T;t++){let calls=0,o=0,f=0;const over=prev>cap?(prev-cap)/prev:0;
+for(let k=0;k<q;k++){let done=0,tl=0;for(let a=0;a<=rt;a++){if(cb&&open>0){f++;tl+=2;done=2;break}
+calls++;const l=lt*(.5+r()),bad=r()<fp+(1-fp)*over;
+if(l>to){tl+=to;hist.push(0)}else if(bad){tl+=Math.min(l,to)*.3;hist.push(0)}else{tl+=l;hist.push(1);done=1}
+if(cb&&open==0&&hist.length>=10){const w=hist.slice(-20),fr=w.filter(x=>!x).length/w.length;if(fr>.5){open=4;hist=[]}}if(done)break}
+if(done==1)o++;else if(done!=2)FL++;LAT+=tl}
+if(open>0){open--;if(!open)hist=[]}
+OK+=o;FB+=f;CALLS+=calls;prev=calls;ok.push(o/q*100);fb.push(f/q*100);ld.push(calls/cap*100)}
+const N=q*T,am=CALLS/N;
+plot($('#k3g'),{s:[{d:ok,c:'var(--emd)'},{d:ld,c:'var(--pkl)',dash:1},{d:fb,c:'var(--warn)',w:2}],ymax:Math.max(110,Math.min(400,Math.max(...ld)*1.1)),yu:'%',xt:i=>i+'s'});
+$('#k3m').innerHTML=`<div class="mets">${met('Orders completed',pct(OK/N,0),OK/N>.95?'good':OK/N<.7?'bad':'warn')}${met('Fallback “pay later”',pct(FB/N,0))}${met('Failed outright',pct(FL/N,0),FL/N>.1?'bad':'')}${met('Average wait per order',Math.round(LAT/N)+' ms',LAT/N>1000?'bad':'')}${met('Calls per order (amplification)',am.toFixed(2)+'×',am>1.5?'bad':'')}</div>`}})}};
+
+/* ---------- UNIT 4 ---------- */
+const KP={kubectl:['kubectl','Your CLI. It turns YAML into REST calls to the API server.','kubectl apply -f web.yaml'],api:['API server','The front door of the cluster. Every component talks only to it; it validates requests and saves objects to etcd.','kubectl get --raw /healthz'],etcd:['etcd','A consistent key-value store holding the desired state of every object. Back it up!','ETCDCTL_API=3 etcdctl snapshot save snap.db'],ctrl:['Controller manager','Runs reconcile loops: if desired ≠ actual, act. The Deployment controller creates a ReplicaSet, which creates Pods.','kubectl get rs,pods -l app=web'],sched:['Scheduler','Watches for Pods with no node and picks one that has enough CPU and memory left.','kubectl describe pod web-xxxx | grep -A3 Events'],kubelet:['kubelet','The agent on each node. It sees Pods assigned to its node and tells the container runtime to start them.','journalctl -u kubelet -f'],proxy:['kube-proxy','Programs iptables/IPVS rules so a Service IP load-balances across its Pods.','kubectl get endpoints web'],rt:['Container runtime','containerd pulls images and runs containers using namespaces and cgroups — Unit 2!','sudo crictl ps']};
+const FLOW=[['kubectl','kubectl sends the Deployment to the API server.'],['api','The API server validates it…'],['etcd','…and stores the desired state in etcd.'],['ctrl','The Deployment controller notices and creates a ReplicaSet and 3 Pod objects.'],['sched','The scheduler assigns each Pod to a node with free capacity.'],['kubelet','Each node’s kubelet sees its new Pods…'],['rt','…and the container runtime starts the containers. Desired = actual.']];
+R.u4={vis(el){const b=k=>`<button class="part" data-k="${k}">${KP[k][0]}</button>`;
+el.innerHTML=`<div class="cols"><div class="cp"><div class="box kctl">${b('kubectl')}</div><div class="box"><h3>Control plane</h3>${b('api')}${b('etcd')}${b('ctrl')}${b('sched')}</div><div class="box"><h3>Worker node</h3>${b('kubelet')}${b('proxy')}${b('rt')}</div></div>
+<div><div class="explain" id="k4x"><h3>Click any component</h3><p>Or play the flow to follow one <code>kubectl apply</code> through the cluster.</p></div><div class="row" style="margin-top:10px"><button class="btn pri" id="k4p">Play: kubectl apply</button></div></div></div>`;
+const show=k=>{$$('.part',el).forEach(x=>x.classList.toggle('sel',x.dataset.k==k));$('#k4x').innerHTML=`<h3>${KP[k][0]}</h3><p>${KP[k][1]}</p><pre>${KP[k][2]}</pre>`};
+$$('.part',el).forEach(x=>x.onclick=()=>show(x.dataset.k));
+$('#k4p').onclick=()=>{let i=0;$('#k4p').disabled=true;const step=()=>{$$('.part',el).forEach(x=>x.classList.toggle('hot',x.dataset.k==FLOW[i][0]));$('#k4x').innerHTML=`<h3>Step ${i+1} of ${FLOW.length}</h3><p>${FLOW[i][1]}</p>`;i++;if(i<FLOW.length)later(step,1400);else later(()=>{$$('.part',el).forEach(x=>x.classList.remove('hot'));$('#k4p').disabled=false},1800)};step()}},
+lab(el){const HS=['7d9f4','5c4b8','8a1e2','3f62c','b9d07','e41a5'];let S,run=true,seq=0;
+const log=m=>{S.log.push(m);if(S.log.length>60)S.log.shift()};
+const reset=()=>{const n=val('k4n'),D=val('k4r'),sz=+val('k4s');S={nodes:[...Array(n)].map((_,i)=>({n:'node-'+(i+1),up:true})),pods:[],rev:0,size:sz,D,log:[],lastP:''};
+for(let i=0;i<D;i++)S.pods.push(mk());sched(true);S.pods.forEach(p=>p.st='Running');log('Deployment "web" ready: '+D+'/'+D+' pods running')};
+const mk=()=>({id:'web-'+HS[S.rev%6]+'-'+(seq++).toString(36).padStart(3,'0').slice(-3),rev:S.rev,sz:S.size,st:'Pending',node:-1,age:0});
+const used=i=>S.pods.filter(p=>p.node==i).reduce((a,p)=>a+p.sz,0);
+const sched=q=>{for(const p of S.pods.filter(p=>p.node<0)){let best=-1,bf=-1;S.nodes.forEach((nd,i)=>{const f=4-used(i);if(nd.up&&f>=p.sz&&f>bf){bf=f;best=i}});
+if(best>=0){p.node=best;p.st='Creating';p.age=0;if(!q)log(`Scheduled ${p.id} to ${S.nodes[best].n}`)}}
+const pend=S.pods.filter(p=>p.node<0).length,m=pend?`${pend} pod(s) Pending: 0/${S.nodes.length} nodes have ${S.size} free CPU`:'';if(m&&m!=S.lastP&&!q)log('Warning FailedScheduling: '+m);S.lastP=m};
+const del=p=>{S.pods=S.pods.filter(x=>x!=p);log(`Killing ${p.id}`)};
+const ctrl=()=>{const D=S.D,nw=S.pods.filter(p=>p.rev==S.rev),old=S.pods.filter(p=>p.rev!=S.rev);let sg=val('k4u'),un=val('k4v');if(!sg&&!un)un=1;
+if(!old.length){if(nw.length<D)for(let i=nw.length;i<D;i++){const p=mk();S.pods.push(p);log('Created '+p.id)}else nw.slice(D).forEach(del);return}
+const can=Math.max(0,D+sg-S.pods.length),need=D-nw.length;for(let i=0;i<Math.min(can,need);i++){const p=mk();S.pods.push(p);log('Created '+p.id+' (new revision)')}
+old.filter(p=>p.st!='Running').forEach(del);let rm=Math.max(0,S.pods.filter(p=>p.st=='Running').length-(D-un));
+for(const p of old.filter(p=>p.st=='Running')){if(rm<=0)break;del(p);rm--}
+if(!S.pods.some(p=>p.rev!=S.rev))log('Rollout complete: revision '+(S.rev+1))};
+const tick=()=>{S.pods.forEach(p=>{if(p.st=='Creating'&&p.age>=1){p.st='Running';log(`Started ${p.id}`)}p.age++});ctrl();sched();ren()};
+const ren=()=>{const D=S.D,rd=S.pods.filter(p=>p.st=='Running').length,ut=S.pods.filter(p=>p.rev==S.rev).length;
+const chip=p=>`<div class="pod ${p.rev==S.rev?'cur':'old'} ${p.st!='Running'?'cr':''}" style="grid-column:span ${p.sz}" title="${p.id} ${p.st}">${p.id.slice(-3)}<span style="font-weight:500">${p.st=='Running'?'v'+(p.rev+1):'start'}</span></div>`;
+$('#k4c').innerHTML=S.nodes.map((nd,i)=>{const ps=S.pods.filter(p=>p.node==i),u=used(i);return `<div class="node ${nd.up?'':'down'}"><h4>${nd.n}</h4><div class="s">${nd.up?'Ready':'NotReady'} · CPU ${u}/4</div><div class="cpu">${ps.map(chip).join('')}${'<div class="slot"></div>'.repeat(nd.up?4-u:0)}</div></div>`}).join('');
+const pe=S.pods.filter(p=>p.node<0);$('#k4pe').innerHTML=pe.length?'<b>Pending</b> '+pe.map(p=>`<div class="pod ${p.rev==S.rev?'cur':'old'}">${p.id.slice(-3)}</div>`).join(''):'<span class="note">No pending pods</span>';
+$('#k4s2').textContent=`$ kubectl get deploy web\nNAME  READY  UP-TO-DATE  AVAILABLE  REVISION\nweb   ${rd}/${D}${' '.repeat(Math.max(1,6-String(rd+'/'+D).length))} ${String(ut).padEnd(11)} ${String(rd).padEnd(10)} ${S.rev+1}`;
+const lb=$('#k4l');lb.textContent=S.log.slice(-40).join('\n');lb.scrollTop=lb.scrollHeight;$('#k4pp').textContent=run?'Pause':'Play'};
+shell(el,{scen:[{n:'Scale out',d:'3 replicas on 3 nodes. Drag Replicas up and watch the scheduler spread new pods across nodes.',set:{k4r:3,k4n:3,k4s:'1',k4u:1,k4v:0}},
+{n:'Node failure',d:'6 replicas on 3 nodes. Press “Fail a node”: its pods vanish and the ReplicaSet recreates them elsewhere.',set:{k4r:6,k4n:3,k4s:'1',k4u:1,k4v:0}},
+{n:'Out of capacity',d:'2-CPU pods on 2 nodes of 4 CPU each. Ask for 6 replicas — only 4 fit. Add a node to clear the Pending pods.',set:{k4r:6,k4n:2,k4s:'2',k4u:1,k4v:0}},
+{n:'Rolling update',d:'Press “Roll out v2”. With maxUnavailable 0, old pods are removed only after new ones are Running.',set:{k4r:4,k4n:3,k4s:'1',k4u:1,k4v:0}}],
+ctrls:rg('k4r','Replicas (desired)',0,12,1,3)+rg('k4n','Worker nodes (4 CPU each)',1,5,1,3)+sl('k4s','CPU request per pod (changing it = new revision)',[['1','1 CPU'],['2','2 CPU']])+rg('k4u','maxSurge',0,3,1,1)+rg('k4v','maxUnavailable',0,3,1,0)+
+`<div class="row" style="margin-top:8px"><button class="btn pri" id="k4ro">Roll out v2</button><button class="btn" id="k4f">Fail a node</button><button class="btn" id="k4h">Heal nodes</button><button class="btn" id="k4pp">Pause</button></div>`,
+out:`<pre class="kst" id="k4s2"></pre><div class="nodes" id="k4c"></div><div class="pend" id="k4pe"></div>${lg([{n:'Current revision',c:'var(--em)'},{n:'Old revision',c:'#fff1b8'}])}<p class="note">Striped pods are still starting.</p><div class="log" id="k4l" aria-live="polite"></div>`,
+tries:['Fail a node in “Node failure”. Count the ticks until READY is back to 6/6.','Set maxSurge 0 and maxUnavailable 2, then roll out. What do users notice compared with surge 1 / unavailable 0?','Switch pods to 2 CPU during a rollout. Why do some new pods stay Pending?'],
+run(id){if(id=='scen'||!S)reset();else if(id=='k4r')S.D=val('k4r');else if(id=='k4n'){const n=val('k4n');while(S.nodes.length<n){S.nodes.push({n:'node-'+(S.nodes.length+1),up:true});log(S.nodes.at(-1).n+' joined the cluster')}
+while(S.nodes.length>n){const i=S.nodes.length-1;S.pods.filter(p=>p.node==i).forEach(p=>{p.node=-1;del(p)});log(S.nodes.pop().n+' removed (drained)')}}
+else if(id=='k4s'){S.size=+val('k4s');S.rev++;log('Pod template changed: rolling out revision '+(S.rev+1))}ren()}});
+$('#k4ro').onclick=()=>{S.rev++;log('kubectl set image deploy/web web=tindahan:v'+(S.rev+1));ren()};
+$('#k4f').onclick=()=>{const i=S.nodes.findIndex((n,j)=>n.up&&S.pods.some(p=>p.node==j));const k=i>=0?i:S.nodes.findIndex(n=>n.up);if(k<0)return;S.nodes[k].up=false;const ps=S.pods.filter(p=>p.node==k);S.pods=S.pods.filter(p=>p.node!=k);log(`${S.nodes[k].n} NotReady: ${ps.length} pod(s) lost`);ren()};
+$('#k4h').onclick=()=>{S.nodes.forEach(n=>{if(!n.up){n.up=true;log(n.n+' Ready')}});ren()};
+$('#k4pp').onclick=()=>{run=!run;ren()};every(()=>{if(run)tick()},1000)}};
+
+/* ---------- UNIT 5 ---------- */
+const STG=['Commit','Build','Test','Scan','Push image','Update manifest','Argo CD sync','Live'];
+R.u5={vis(el){let live=3,git=3,ver=1,busy=false;
+el.innerHTML=`<div class="row">${ck('k5t','Break a unit test',false)}${ck('k5v','Introduce a critical CVE',false)}${ck('k5h','Argo CD self-heal',true)}</div>
+<div class="pipe" id="k5p">${STG.map(s=>`<div class="stg">${s}</div>`).join('')}</div>
+<div class="row"><button class="btn pri" id="k5go">git push</button><button class="btn" id="k5dr">kubectl scale --replicas=5 (by hand)</button><button class="btn" id="k5sy">Sync now</button></div>
+<div class="gitops"><div class="box"><h3>Git (desired)</h3><b id="k5g"></b>replicas · image <span id="k5gv"></span></div><div class="box"><h3>Cluster (live)</h3><b id="k5l"></b>replicas · image <span id="k5lv"></span></div><div class="box"><h3>Argo CD</h3><b class="sync" id="k5s"></b><span id="k5sm" class="note"></span></div></div><p class="explain" id="k5x" style="margin-top:12px">Push a commit to watch it travel from GitHub Actions to the cluster.</p>`;
+let lv=1;const upd=()=>{$('#k5g').textContent=git;$('#k5l').textContent=live;$('#k5gv').textContent='v'+ver;$('#k5lv').textContent='v'+lv;const ok=git==live&&ver==lv;$('#k5s').textContent=ok?'Synced':'OutOfSync';$('#k5s').className='sync '+(ok?'ok':'bad');$('#k5sm').textContent=ok?'Live state matches Git.':'Live state differs from Git.'};
+const st=$$('.stg',el);
+$('#k5go').onclick=()=>{if(busy)return;busy=true;st.forEach(s=>s.className='stg');let i=0;const bt=val('k5t'),bv=val('k5v');
+const step=()=>{if(i>0)st[i-1].className='stg ok';if(i==STG.length){busy=false;$('#k5x').textContent='Deployed v'+lv+'. Every step is in the logs, and rolling back is just reverting a Git commit.';return}
+st[i].className='stg run';const nm=STG[i];
+later(()=>{if((nm=='Test'&&bt)||(nm=='Scan'&&bv)){st[i].className='stg fail';busy=false;$('#k5x').textContent=nm=='Test'?'Pipeline stopped at Test: a failing test blocks the merge. Nothing reached the cluster — fix it and push again.':'Trivy found a CRITICAL CVE in the base image. The image is never pushed. Update the base image and push again.';return}
+if(nm=='Update manifest'){ver++;upd()}if(nm=='Argo CD sync'){lv=ver;live=git;upd()}i++;step()},650)};step()};
+$('#k5dr').onclick=()=>{live=5;upd();$('#k5x').textContent='Someone changed the cluster by hand. Git still says 3 replicas — this is drift.';if(val('k5h'))later(()=>{live=git;upd();$('#k5x').textContent='Self-heal: Argo CD noticed the drift and reverted the cluster to what Git says. To really change replicas, change Git.'},2200)};
+$('#k5sy').onclick=()=>{live=git;lv=ver;upd();$('#k5x').textContent='Manual sync applied the Git state to the cluster.'};upd()},
+lab(el){const band=(v,a)=>v<=a[0]?'Elite':v<=a[1]?'High':v<=a[2]?'Medium':'Low';
+shell(el,{scen:[{n:'Big-bang releases',d:'A class team merges everything the night before demo and deploys by hand over SSH.',set:{k5b:30,k5c:10,k5m:'manual',k5w:24,k5r:false,k5f:false}},
+{n:'Scripted deploys',d:'A deploy script exists, there are some tests, and releases happen weekly.',set:{k5b:12,k5c:40,k5m:'scripted',k5w:8,k5r:false,k5f:false}},
+{n:'Full CI/CD + GitOps',d:'Small pull requests, good tests, automatic deploys through Argo CD, and one-click rollback.',set:{k5b:2,k5c:80,k5m:'auto',k5w:2,k5r:true,k5f:true}}],
+ctrls:rg('k5b','Changes per deploy (batch size)',1,40,1,10)+rg('k5c','Automated test coverage',0,95,5,40,'%')+sl('k5m','Deployment method',[['manual','Manual (SSH, copy files)'],['scripted','Scripted'],['auto','Automated pipeline + GitOps']])+rg('k5w','Waiting for code review',0,48,1,8,' h')+ck('k5r','One-click rollback',false)+ck('k5f','Feature flags',false)+`<p class="note">A teaching model: the direction of each effect follows Forsgren et al. (2018); the numbers are invented.</p>`,
+out:`<div class="dora" id="k5o"></div>`,
+tries:['Starting from “Big-bang releases”, change one control at a time. Which single change improves the most metrics?','Why does a smaller batch size reduce change failure rate, not just lead time?','Turn rollback off in the full CI/CD scenario. Which metric suffers and why?'],
+run(){const b=val('k5b'),c=val('k5c'),m=val('k5m'),w=val('k5w'),rb=val('k5r'),ff=val('k5f');
+const pipe={manual:24,scripted:4,auto:.5}[m],lead=w+b*3+pipe,cap={manual:1,scripted:5,auto:99}[m],freq=Math.min(cap,40/b);
+const cfr=clamp(4+b*1.2+(100-c)*.3-(ff?5:0),2,65),mttr=Math.max(.25,(rb?(m=='auto'?.5:2):{manual:72,scripted:12,auto:4}[m])*(ff?.5:1));
+const fl=freq>=7?'Elite':freq>=1?'High':freq>=.25?'Medium':'Low',ll=band(lead,[24,168,720]),ml=band(mttr,[1,24,168]),cl=cfr<=15?'Elite':cfr<=30?'Medium':'Low';
+const h=x=>x<24?x.toFixed(x<10?1:0)+' h':(x/24).toFixed(1)+' days';
+const row=(n,d,v,bd,f)=>`<div class="dr"><div><b>${v}</b><span class="note">${n} — ${d}</span></div><div class="mtr"><div style="height:10px;background:var(--card)"><div style="height:100%;width:${f*100}%;background:var(--em)"></div></div></div><div class="band-t b-${bd}">${bd}</div></div>`;
+const sc={Elite:1,High:.75,Medium:.45,Low:.15};
+$('#k5o').innerHTML=row('Deployment frequency','how often you ship',freq>=1?freq.toFixed(1)+' / week':'1 every '+Math.round(1/freq)+' wk',fl,sc[fl])+row('Lead time for changes','commit to production',h(lead),ll,sc[ll])+row('Change failure rate','deploys that cause an incident',cfr.toFixed(0)+'%',cl,sc[cl])+row('Time to restore','incident to recovery',h(mttr),ml,sc[ml])}})}};
+
+/* ---------- UNIT 6 ---------- */
+R.u6={vis(el){let pub=0;const subs=[{n:'Inventory',d:'reserve stock',on:true,got:0,q:0},{n:'Email',d:'send receipt',on:true,got:0,q:0},{n:'Analytics',d:'update sales chart',on:true,got:0,q:0}];
+el.innerHTML=`<div class="bus"><div class="box"><h3>Producer</h3><p class="note">Orders service</p><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn pri" id="k6p">Publish order.created</button><button class="btn" id="k6p5">Publish 5</button></div></div>
+<div class="box" id="k6b"><h3>Broker (NATS JetStream)</h3><p>Subject <code>orders.created</code></p><p><b id="k6c" style="font-size:28px">0</b> events stored</p><p class="note">The producer doesn’t know who listens.</p></div>
+<div><h3 style="margin-bottom:8px">Subscribers (durable consumers)</h3><div id="k6s"></div></div></div><p class="explain" id="k6x" style="margin-top:12px">Publish an event, then take a subscriber offline and publish again.</p>`;
+const ren=f=>{$('#k6c').textContent=pub;$('#k6s').innerHTML=subs.map((s,i)=>`<div class="subr ${s.on?'':'off'} ${f&&s.on?'flash':''}"><div><div class="n">${s.n}</div><div class="c">${s.d} · ${s.got} handled</div></div><div class="dots">${'<i></i>'.repeat(Math.min(s.q,24))}</div><button class="btn" data-i="${i}">${s.on?'Take offline':'Bring online'}</button></div>`).join('');
+$$('#k6s button').forEach(b=>b.onclick=()=>{const s=subs[b.dataset.i];s.on=!s.on;if(s.on&&s.q){$('#k6x').textContent=`${s.n} reconnected and received its ${s.q} missed event(s). Durable consumers resume where they left off.`;s.got+=s.q;s.q=0}else if(!s.on)$('#k6x').textContent=`${s.n} is offline. New events wait in the broker for it — the producer is not affected.`;ren(s.on)})};
+const p=n=>{pub+=n;subs.forEach(s=>s.on?s.got+=n:s.q+=n);const off=subs.filter(s=>!s.on).map(s=>s.n);$('#k6x').textContent=`Published ${n} event(s). Fan-out: ${subs.filter(s=>s.on).length} subscriber(s) got it at once.`+(off.length?` Queued for ${off.join(', ')}.`:'');ren(true)};
+$('#k6p').onclick=()=>p(1);$('#k6p5').onclick=()=>p(5);ren()},
+lab(el){const tr=(p,i,r)=>p=='bursty'?([12,13,14,50,51,80,81,82,105].includes(i)?250+r()*80:r()<.2?Math.round(r()*6):0):p=='steady'?90+r()*30:p=='class'?(i>=30&&i<45?160+r()*60:i>=45&&i<50?20:0):(i>=60&&i<72?600:0);
+shell(el,{scen:[{n:'Class demo',d:'Your Knative VAT function sits idle until 40 students hit it for 15 minutes during the demo.',set:{k6t:'class',k6c:10,k6d:200,k6m:0,k6s:1200,k6i:5}},
+{n:'Bursty webhook',d:'A payment webhook gets short bursts with long silences — the classic serverless fit.',set:{k6t:'bursty',k6c:10,k6d:200,k6m:0,k6s:1200,k6i:2}},
+{n:'Steady API',d:'Constant traffic all day. Serverless still works, but it never scales to zero.',set:{k6t:'steady',k6c:20,k6d:300,k6m:1,k6s:1200,k6i:5}},
+{n:'Nightly batch',d:'A report job floods the queue for 12 minutes at hour one. High concurrency matters here.',set:{k6t:'batch',k6c:5,k6d:800,k6m:0,k6s:2500,k6i:3}}],
+ctrls:sl('k6t','Traffic pattern',[['class','Class demo'],['bursty','Bursty webhook'],['steady','Steady API'],['batch','Nightly batch']])+rg('k6c','Concurrency per instance',1,100,1,10)+rg('k6d','Average request duration',50,2000,50,200,' ms')+rg('k6m','Min scale (warm instances)',0,3,1,0)+rg('k6s','Cold start time',0,4000,100,1200,' ms')+rg('k6i','Scale down after idle',1,15,1,5,' min'),
+out:`<h3>Requests per minute vs capacity</h3>${lg([{n:'Requests',c:'var(--ink)'},{n:'Capacity',c:'var(--emd)'}])}<div class="fig sm" id="k6g"><svg></svg></div><h3 style="margin-top:10px">Running instances</h3><div class="fig sm" id="k6h"><svg></svg></div><div id="k6o"></div>`,
+tries:['In “Class demo”, set min scale to 1. What does it cost in instance-minutes and what does it save in cold starts?','Raise concurrency from 1 to 50 in “Nightly batch”. Why do instances drop so sharply?','Shorten “scale down after idle” to 1 min in “Bursty webhook”. Why do cold starts go up?'],
+run(){const p=val('k6t'),c=val('k6c'),du=val('k6d'),mn=val('k6m'),cs=val('k6s'),idle=val('k6i'),r=rng(5),T=120;
+const d=[...Array(T)].map((_,i)=>Math.round(tr(p,i,r))),per=c*60000/du,need=d.map(x=>Math.ceil(x/per));
+const inst=need.map((_,i)=>Math.max(mn,...need.slice(Math.max(0,i-idle+1),i+1)));let cold=0,hit=0,prev=mn,zero=0;
+inst.forEach((n,i)=>{const nw=Math.max(0,n-prev);cold+=nw;hit+=Math.min(d[i],nw*c);if(!n)zero++;prev=n});
+const im=inst.reduce((a,b)=>a+b,0),pk=Math.max(...inst,1),tot=d.reduce((a,b)=>a+b,0)||1;
+plot($('#k6g'),{s:[{d,c:'var(--ink)',a:1,w:1.5},{d:inst.map(n=>n*per),c:'var(--emd)'}],ymax:Math.max(10,...d)*1.4,xt:i=>i+'m'});
+plot($('#k6h'),{s:[{d:inst,c:'var(--pkl)'}],ymax:pk+1,xt:i=>i+'m'});
+$('#k6o').innerHTML=`<div class="mets">${met('Instance-minutes used',im)}${met('Always-on for peak would use',pk*T)}${met('Time at zero instances',pct(zero/T,0),zero?'good':'')}${met('Cold starts',cold,cold>10?'warn':'')}${met('Requests that waited '+cs+' ms',pct(hit/tot),hit/tot>.05?'bad':'')}</div>`}})}};
+
+/* ---------- UNIT 7 ---------- */
+R.u7={vis(el){el.innerHTML=`<div class="row">${ck('k7a','Auth cache miss',false)}${ck('k7d','Slow database query',false)}${ck('k7p','Payments returning errors',false)}</div><div class="cols"><div><h3 style="margin:10px 0 8px">Trace for POST /checkout</h3><div class="wf" id="k7w"></div><div class="gs" id="k7s"></div></div><div><h3 style="margin:10px 0 0">Logs with the same trace ID</h3><div class="logs" id="k7l"></div><p class="explain" id="k7x" style="margin-top:12px"></p></div></div>`;
+const ren=()=>{const A=val('k7a'),D=val('k7d'),P=val('k7p'),au=A?90:12,db=D?420:15,cat=20+db,pay=P?35:60,tot=2+au+cat+pay+3;
+const sp=[['gateway',0,tot,''],['auth',2,au,A?'slow':''],['catalog',2+au,cat,D?'slow':''],['  db query',2+au+8,db,D?'slow':''],['payments',2+au+cat,pay,P?'err':'']];
+$('#k7w').innerHTML=sp.map(s=>`<div class="sp"><span>${s[0]}</span><div class="tr"><div class="bar ${s[3]}" style="left:${s[1]/tot*100}%;width:${Math.max(.8,s[2]/tot*100)}%"></div></div><span>${s[2]} ms</span></div>`).join('');
+$('#k7s').innerHTML=met('Latency (p95)',Math.round(tot*1.4)+' ms',tot>300?'bad':'good')+met('Traffic','120 req/s')+met('Errors',P?'8.2%':'0.1%',P?'bad':'good')+met('Saturation (DB pool)',D?'96%':'31%',D?'bad':'');
+const id='4bf92f35',L=[`<span>10:42:07.112 INFO  gateway  trace=${id} POST /checkout user=s2023-0412</span>`,`<span${A?' class="w"':''}>10:42:07.114 ${A?'WARN  auth     trace='+id+' token cache miss, calling IdP (90 ms)':'INFO  auth     trace='+id+' token ok (cache hit)'}</span>`];
+if(D)L.push(`<span class="w">10:42:07.540 WARN  catalog  trace=${id} slow query 420 ms: SELECT * FROM products WHERE ...</span>`);
+L.push(P?`<span class="e">10:42:07.610 ERROR payments trace=${id} upstream 502 from gateway provider</span>`:`<span>10:42:07.200 INFO  payments trace=${id} charge ok amount=₱385.00</span>`);
+L.push(`<span${P?' class="e"':''}>10:42:07.${String(112+tot).padStart(3,'0').slice(-3)} ${P?'ERROR':'INFO '} gateway  trace=${id} status=${P?502:201} duration=${tot}ms</span>`);$('#k7l').innerHTML=L.join('\n');
+$('#k7x').innerHTML=!(A||D||P)?'All green. Turn on a fault: the <b>metrics</b> tell you something is wrong, the <b>trace</b> tells you where, and the <b>logs</b> tell you why.':D?'The trace shows the time is spent inside catalog → db query; the WARN log names the exact query. Saturation explains the latency spike.':P?'Errors jumped in the metrics; the red span and the ERROR log point to the payment provider, not your code.':'Auth is slower on a cache miss. One trace ID ties the span to its log line.'};
+$$('input',el).forEach(i=>i.onchange=ren);ren()},
+lab(el){const tr=(p,i,r)=>p=='lunch'?120+380*Math.exp(-(((i-30)/7)**2))+r()*20:p=='flash'?(i>=20&&i<35?650:130)+r()*25:p=='double'?110+300*Math.exp(-(((i-15)/5)**2))+300*Math.exp(-(((i-45)/5)**2))+r()*20:200+r()*40;
+shell(el,{scen:[{n:'Lunch rush',d:'A food-ordering API peaks around noon. Does the HPA keep up?',set:{k7t:'lunch',k7g:60,k7n:2,k7x:10,k7c:60,k7y:2,k7o:'0.999'}},
+{n:'Flash sale',d:'Traffic jumps 5× instantly at minute 20. Pod startup delay is the enemy.',set:{k7t:'flash',k7g:60,k7n:2,k7x:10,k7c:60,k7y:2,k7o:'0.999'}},
+{n:'Max replicas too low',d:'Same flash sale, but the HPA is capped at 6 pods. Errors burn the error budget.',set:{k7t:'flash',k7g:60,k7n:2,k7x:6,k7c:60,k7y:2,k7o:'0.999'}},
+{n:'Steady and boring',d:'Constant traffic — the ideal. Use it to see how target CPU sets the number of pods.',set:{k7t:'steady',k7g:60,k7n:2,k7x:10,k7c:60,k7y:2,k7o:'0.995'}}],
+ctrls:sl('k7t','Traffic pattern',[['lunch','Lunch rush'],['flash','Flash sale'],['double','Two peaks'],['steady','Steady']])+rg('k7g','HPA target CPU',30,90,5,60,'%')+rg('k7n','Min replicas',1,5,1,2)+rg('k7x','Max replicas',2,20,1,10)+rg('k7c','Requests one pod handles at 100% CPU',20,200,10,60,'/s')+rg('k7y','Pod startup delay',0,5,1,2,' min')+sl('k7o','SLO (availability, 30 days)',[['0.99','99%'],['0.995','99.5%'],['0.999','99.9%'],['0.9995','99.95%']]),
+out:`<h3>Load vs ready capacity (req/s)</h3>${lg([{n:'Load',c:'var(--ink)'},{n:'Capacity',c:'var(--emd)'}])}<div class="fig sm" id="k7g1"><svg></svg></div><h3 style="margin-top:10px">Ready pods</h3><div class="fig sm" id="k7g2"><svg></svg></div><div id="k7m"></div>`,
+tries:['In “Flash sale”, set startup delay to 0 then 5. How much error budget does slow startup burn?','Lower target CPU to 40% in “Flash sale”. Why does spare headroom absorb the jump?','The HPA formula is desired = ceil(current × currentCPU / targetCPU). Check it against one minute of the chart.'],
+run(){const p=val('k7t'),tg=val('k7g')/100,mn=val('k7n'),mx=Math.max(val('k7x'),mn),pc=val('k7c'),dl=val('k7y'),slo=+val('k7o'),r=rng(3),T=60;
+let ready=mn,start=[],low=0,bad=0,tot=0,pm=0;const ld=[],cp=[],rp=[],lat=[];
+for(let t=0;t<T;t++){start=start.filter(s=>{if(s<=t){ready++;return false}return true});const L=tr(p,t,r),cap=ready*pc,u=L/cap,e=u>1?(u-1)/u:0;
+bad+=e;tot+=L*e;ld.push(L);cp.push(cap);rp.push(ready);lat.push(80/(1-Math.min(u,.95)));pm+=ready;
+const want=clamp(Math.ceil(ready*u/tg),mn,mx);if(want>ready+start.length){for(let k=ready+start.length;k<want;k++)start.push(t+dl)}
+if(want<ready){low++;if(low>=5){ready=Math.max(want,mn);low=0}}else low=0}
+const sum=ld.reduce((a,b)=>a+b,0),av=1-tot/sum,bud=43200*(1-slo),burn=bad/bud*100,sl2=[...lat].sort((a,b)=>a-b),p95=sl2[Math.floor(.95*(T-1))];
+plot($('#k7g1'),{s:[{d:ld,c:'var(--ink)',a:1,w:1.5},{d:cp,c:'var(--emd)'}],xt:i=>i+'m'});plot($('#k7g2'),{s:[{d:rp,c:'var(--pkl)'}],ymax:mx+1,xt:i=>i+'m'});
+$('#k7m').innerHTML=`<div class="mets">${met('Availability this hour',(av*100).toFixed(3)+'%',av>=slo?'good':'bad')}${met('p95 latency',Math.round(p95)+' ms',p95>500?'bad':'')}${met('Monthly error budget',bud<60?bud.toFixed(1)+' min':(bud/60).toFixed(1)+' h')}${met('Budget burned in this hour',burn.toFixed(0)+'%',burn>100?'bad':burn>20?'warn':'good')}${met('Pod-minutes (cost)',pm)}</div>`}})}};
+
+/* ---------- UNIT 8 ---------- */
+const RES=['pods','deployments','services','configmaps','secrets'],VB=['get','list','watch','create','update','delete'];
+const TESTS=[['kubectl get pods','pods','list',1],['kubectl rollout status deploy/web','deployments','get',1],['kubectl apply -f web.yaml (first deploy)','deployments','create',1],['kubectl apply -f web.yaml (update)','deployments','update',1],['kubectl get secret db-pass -o yaml','secrets','get',0],['kubectl delete deployment web','deployments','delete',0],['kubectl delete namespace tindahan','namespaces','delete',0]];
+const LEAST=['pods:list','pods:get','deployments:get','deployments:list','deployments:create','deployments:update'];
+R.u8={vis(el){let g=new Set(LEAST.slice(0,2)),wild=false;
+el.innerHTML=`<p>The GitHub Actions deployer uses ServiceAccount <code>ci-deployer</code> in namespace <code>tindahan</code>. Grant exactly what it needs.</p><div class="row" style="margin-bottom:10px"><button class="btn" id="k8c">Clear</button><button class="btn pri" id="k8l">Least privilege</button><button class="btn" id="k8w">Grant everything (*)</button></div>
+<div class="cols"><div><div class="scroll"><table class="rbac"><thead><tr><th>Resource</th>${VB.map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>${RES.map(r=>`<tr><td>${r}</td>${VB.map(v=>`<td><input type="checkbox" data-k="${r}:${v}" aria-label="${v} ${r}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<table class="tests stack"><thead><tr><th>Request</th><th>Result</th><th>Verdict</th></tr></thead><tbody id="k8t"></tbody></table></div>
+<div><div class="row" style="justify-content:space-between"><h3>role.yaml</h3><button class="btn" id="k8y">Copy</button></div><pre id="k8p"></pre><p class="explain" id="k8x"></p></div></div>`;
+const ren=()=>{$$('[data-k]',el).forEach(c=>{c.checked=wild||g.has(c.dataset.k);c.disabled=wild});let over=0,brk=0;
+$('#k8t').innerHTML=TESTS.map(([c,r,v,need])=>{const ok=r!='namespaces'&&(wild||g.has(r+':'+v));const vd=need&&ok?['v-ok','Needed ✓']:need?['v-bad','Pipeline breaks']:ok?['v-bad','Over-privileged']:['v-ok','Correctly denied'];if(need&&!ok)brk++;if(!need&&ok)over++;
+return `<tr><td><code>${c}</code></td><td>${ok?'allowed':'forbidden'}</td><td class="${vd[0]}">${vd[1]}</td></tr>`}).join('');
+const rules=wild?`- apiGroups: ["*"]\n  resources: ["*"]\n  verbs: ["*"]`:RES.map(r=>{const vs=VB.filter(v=>g.has(r+':'+v));return vs.length?`- apiGroups: ["${r=='deployments'?'apps':''}"]\n  resources: ["${r}"]\n  verbs: [${vs.map(v=>'"'+v+'"').join(', ')}]`:''}).filter(Boolean).join('\n');
+$('#k8p').textContent=`apiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: ci-deployer\n  namespace: tindahan\nrules:\n${rules||'[]'}\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: ci-deployer\n  namespace: tindahan\nsubjects:\n- kind: ServiceAccount\n  name: ci-deployer\nroleRef:\n  kind: Role\n  name: ci-deployer\n  apiGroup: rbac.authorization.k8s.io`;
+$('#k8x').innerHTML=brk?`<b>${brk} needed request(s) are forbidden.</b> The pipeline will fail at deploy time.`:over?`<b>Works, but ${over} risky request(s) are allowed.</b> A leaked CI token could read secrets or delete workloads.${wild?' Note: even <code>*</code> in a Role cannot delete the namespace — Roles are namespaced; that needs a ClusterRole.':''}`:'<b>Least privilege achieved.</b> The deployer can do its job and nothing more.'};
+$$('[data-k]',el).forEach(c=>c.onchange=()=>{c.checked?g.add(c.dataset.k):g.delete(c.dataset.k);ren()});
+$('#k8c').onclick=()=>{g=new Set();wild=false;ren()};$('#k8l').onclick=()=>{g=new Set(LEAST);wild=false;ren()};$('#k8w').onclick=()=>{wild=true;ren()};
+$('#k8y').onclick=async e=>{try{await navigator.clipboard.writeText($('#k8p').textContent);e.target.textContent='Copied'}catch{e.target.textContent='Select the text to copy'}later(()=>e.target.textContent='Copy',1800)};ren()},
+lab(el){shell(el,{scen:[{n:'Capstone demo',d:'Two small VMs for a class project, running 12 hours a day, little traffic.',set:{k8n:2,k8z:'s',k8h:12,k8p:'od',k8g:40,k8e:20,k8d:false,k8x:58}},
+{n:'School system 24/7',d:'An enrollment system on three medium VMs, always on, with a managed database.',set:{k8n:3,k8z:'m',k8h:24,k8p:'od',k8g:300,k8e:800,k8d:true,k8x:58}},
+{n:'Same, with commitment',d:'The 24/7 system again, but with a one-year commitment. Same work, lower bill.',set:{k8n:3,k8z:'m',k8h:24,k8p:'c1',k8g:300,k8e:800,k8d:true,k8x:58}},
+{n:'Batch on spot',d:'A nightly analytics job on large spot instances — cheap, but they can be taken back.',set:{k8n:6,k8z:'l',k8h:4,k8p:'sp',k8g:500,k8e:50,k8d:false,k8x:58}}],
+ctrls:rg('k8n','Instances',1,20,1,3)+sl('k8z','Instance size',[['s','Small · 2 vCPU, 4 GB · $0.042/h'],['m','Medium · 4 vCPU, 16 GB · $0.17/h'],['l','Large · 8 vCPU, 32 GB · $0.34/h']])+rg('k8h','Hours running per day',1,24,1,24,' h')+sl('k8p','Pricing',[['od','On-demand'],['c1','1-year commitment (−35%)'],['sp','Spot / preemptible (−70%)']])+rg('k8g','Block storage',10,2000,10,100,' GB')+rg('k8e','Internet egress',0,5000,50,200,' GB')+ck('k8d','Managed database (small)',false)+rg('k8x','Exchange rate',50,65,0.5,58,' ₱/$'),
+out:`<p class="note" style="margin:0">Estimated monthly bill</p><div class="big" id="k8t2"></div><p class="note" id="k8u"></p><div class="bk" id="k8b"></div><div id="k8tip" class="explain" style="margin-top:16px"></div><p class="note">Rates are illustrative round numbers for teaching, not a quote. Use the provider’s pricing calculator for real budgets.</p>`,
+tries:['In “Capstone demo”, how much do you save by stopping the VMs outside class hours (try 6 h/day)?','Which line item grows fastest when your app becomes popular? Try egress at 5,000 GB.','Why would you never run the enrollment database on spot instances?'],
+run(){const n=val('k8n'),rt={s:.042,m:.17,l:.34}[val('k8z')],h=val('k8h'),pr=val('k8p'),ds={od:1,c1:.65,sp:.3}[pr],gb=val('k8g'),eg=val('k8e'),db=val('k8d'),fx=val('k8x');
+const it=[['Compute',n*rt*ds*h*30],['Storage',gb*.08],['Egress',Math.max(0,eg-100)*.09],['Database',db?.1*730:0]],tot=it.reduce((a,b)=>a+b[1],0),mxv=Math.max(...it.map(x=>x[1]),1);
+$('#k8t2').textContent=peso(tot*fx);$('#k8u').textContent=`≈ $${tot.toFixed(2)} per month at ₱${fx}/$`;
+$('#k8b').innerHTML=it.map(([l,v])=>`<div class="bkr"><span>${l}</span><div class="m"><i style="width:${v/mxv*100}%"></i></div><span>${peso(v*fx)}</span></div>`).join('');
+const tips=[];if(h>12)tips.push(`Running ${n} instance(s) only 12 h/day would save about ${peso(n*rt*ds*(h-12)*30*fx)} a month.`);
+if(pr=='od'&&h>=20)tips.push(`A 1-year commitment would save about ${peso(n*rt*h*30*.35*fx)} a month on steady load.`);
+if(pr=='sp')tips.push('Spot instances can be reclaimed with little warning: fine for retryable batch jobs, never for the only copy of a database.');
+if(eg>1000)tips.push('Egress is significant: a CDN in front of static files cuts this line.');
+$('#k8tip').innerHTML=tips.length?'<b>FinOps tips</b><br>'+tips.join('<br>'):'<b>Lean setup.</b> Tag every resource with an owner so nothing is left running after the semester.'}})}};
+
+/* ---------- ANIMATION ENGINE ---------- */
+const DK='#0b2540',PK='#fff1b8',EM='#2f9e44';
+const pal=()=>{const p=$('#probe'),o={};for(const k of ['ink','bg','card','em','emd','pkl','bad','warn','soft','mute']){p.style.color=`var(--${k})`;o[k]=getComputedStyle(p).color}return o};
+const FT=(s,w=700,m)=>`${w} ${s}px ${m?'ui-monospace,Menlo,Consolas,monospace':'"Open Sans",system-ui,sans-serif'}`;
+const tx=(c,s,x,y,col,sz=13,al='center',wt=700,m)=>{c.font=FT(sz,wt,m);c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';c.fillText(s,x,y)};
+const bx=(c,x,y,w,h,fill,stroke,lw=2,dash)=>{c.beginPath();c.rect(x,y,w,h);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.setLineDash(dash||[]);c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();c.setLineDash([])}};
+const dot=(c,x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill()};
+const ln=(c,x1,y1,x2,y2,col,w=2,dash)=>{c.beginPath();c.setLineDash(dash||[]);c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=col;c.lineWidth=w;c.stroke();c.setLineDash([])};
+const ar=(c,x1,y1,x2,y2,col,w=2,dash)=>{ln(c,x1,y1,x2,y2,col,w,dash);const a=Math.atan2(y2-y1,x2-x1),h=8;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.45),y2-h*Math.sin(a-.45));c.lineTo(x2-h*Math.cos(a+.45),y2-h*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()};
+const ring=(c,x,y,r,p,col,w=3,a0=-Math.PI/2)=>{c.beginPath();c.arc(x,y,r,a0,a0+p*Math.PI*2);c.strokeStyle=col;c.lineWidth=w;c.stroke()};
+const Lp=(a,b,p)=>a+(b-a)*p,E=p=>p<.5?2*p*p:1-((-2*p+2)**2)/2,cl01=p=>clamp(p,0,1);
+const mv=(p,dt)=>{const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy),s=p.v*dt;if(d<=s){p.x=p.tx;p.y=p.ty;return true}p.x+=dx/d*s;p.y+=dy/d*s;return false};
+const doc=(c,x,y,col)=>{bx(c,x-10,y-13,20,26,'#fff',DK,1.5);for(let k=0;k<3;k++)ln(c,x-6,y-6+k*6,x+6,y-6+k*6,col||EM,2)};
+let tok=0;
+function stage(el,o){const my=tok;
+el.innerHTML=`<div class="cv" style="height:${o.h}px"><canvas aria-hidden="true"></canvas></div>
+<div class="abar"><button class="btn pri a-pl"></button><button class="btn a-rs">Restart</button>${o.ph?'<button class="btn a-pv">◀ Back</button><button class="btn a-nx">Next ▶</button>':''}<label class="spd">Speed <select class="a-sp"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+${o.ctrls?`<div class="actl">${o.ctrls}</div>`:''}<p class="acap" aria-live="polite"></p>`;
+const cv=$('canvas',el),box=$('.cv',el),c=cv.getContext('2d'),capE=$('.acap',el);let W=1,H=1,P=pal(),fr=0,cap='';
+const fit=()=>{const r=box.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.max(1,r.width-4);H=Math.max(1,r.height-4);cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+'px';cv.style.height=H+'px';c.setTransform(d,0,0,d,0,0)};
+const ro=new ResizeObserver(fit);ro.observe(box);fit();
+const S={};let play=!matchMedia('(prefers-reduced-motion: reduce)').matches,sp=1,last=performance.now();
+const setCap=t=>{if(t!==cap){cap=t;capE.textContent=t}};
+const tot=o.ph?o.ph.reduce((a,q)=>a+q.d,0):0,st=i=>o.ph.slice(0,i).reduce((a,q)=>a+q.d,0);
+const phase=t=>{let a=0;for(let i=0;i<o.ph.length;i++){if(t<a+o.ph[i].d)return{i,p:(t-a)/o.ph[i].d};a+=o.ph[i].d}return{i:o.ph.length-1,p:1}};
+if(o.init0)o.init0();const reset=()=>{for(const k in S)delete S[k];S.t=0;S.cap=setCap;if(o.init)o.init(S)};reset();
+const pb=$('.a-pl',el),upd=()=>pb.textContent=play?'Pause':'Play';upd();
+const frame=now=>{if(my!==tok||!el.isConnected){ro.disconnect();return}
+let dt=Math.min(.05,(now-last)/1000)*sp;last=now;if(!play)dt=0;if(++fr%45==0)P=pal();c.clearRect(0,0,W,H);
+try{if(o.ph){S.t+=dt;if(S.t>tot+1.6)S.t=0;const ph=phase(Math.min(S.t,tot-1e-6));setCap(`Step ${ph.i+1} of ${o.ph.length} — ${o.ph[ph.i].c}`);o.draw(c,W,H,S,P,ph)}
+else{S.t+=dt;if(dt>0)o.step(S,dt);o.draw(c,W,H,S,P)}}catch(e){setCap('Animation error: '+e.message);return}
+requestAnimationFrame(frame)};requestAnimationFrame(frame);
+pb.onclick=()=>{play=!play;upd()};$('.a-rs',el).onclick=()=>{reset();play=true;upd()};$('.a-sp',el).onchange=e=>sp=+e.target.value;
+if(o.ph){const go=d=>{const ph=phase(Math.min(S.t,tot-1e-6));let i=d>0?(ph.p>=.98?ph.i+1:ph.i):ph.i-1;i=clamp(i,0,o.ph.length-1);S.t=st(i)+o.ph[i].d*.99;play=false;upd()};
+$('.a-nx',el).onclick=()=>go(1);$('.a-pv',el).onclick=()=>go(-1)}
+return S}
+const AN={};
+
+/* A1: shared, elastic, metered pool */
+AN.u1={t:'A shared, elastic, metered pool',d:'Requests from three tenants share one pool of servers. Compare a fixed pool with autoscaling, then hit Spike.',
+make(el){const TC=['#2f9e44','#f48128','#045ba8'],TN=['Shop','School','Clinic'],slot=i=>({x:.56+(i%2)*.22,y:.2+Math.floor(i/2)*.19});
+const S=stage(el,{h:380,ctrls:sl('a1m','Capacity',[['e','Elastic (autoscaling)'],['f','Fixed: 3 servers']])+rg('a1r','Traffic',1,14,1,5,'/s')+'<button class="btn" id="a1s">Spike ×3 for 6 s</button>',
+init(S){S.sv=[{q:0,st:'up',b:0,w:0}];S.ps=[];S.drop=0;S.ok=0;S.acc=0;S.chk=0;S.spike=0;S.cost=0;S.mode=''},
+step(S,dt){const m=val('a1m');
+if(m!=S.mode){S.mode=m;if(m=='f'){S.sv=[0,1,2].map(()=>({q:0,st:'up',b:0,w:0}));S.cap('Fixed pool: three servers bought up front, whatever the demand.')}else{S.sv=S.sv.slice(0,Math.max(1,S.sv.length));S.cap('Elastic pool: the autoscaler checks utilisation every 1.2 s.')}}
+const rate=val('a1r')*(S.spike>0?3:1);S.spike=Math.max(0,S.spike-dt);S.acc+=rate*dt;
+while(S.acc>=1){S.acc--;const k=Math.floor(Math.random()*3);S.ps.push({x:.08,y:.3+k*.2,tx:.3,ty:.5,v:.9,k,s:0})}
+for(const p of S.ps){if(p.d){p.vy+=dt*1.4;p.y+=p.vy*dt;continue}
+if(p.s==1){const i=S.sv.indexOf(p.srv);if(i>=0){const o=slot(i);p.tx=o.x+.09;p.ty=o.y+.07}}
+if(!mv(p,dt))continue;
+if(p.s==0){const ups=S.sv.filter(s=>s.st=='up');if(!ups.length){p.d=1;p.vy=0;S.drop++;continue}const t=ups.reduce((a,b)=>b.q<a.q?b:a);p.srv=t;p.s=1;const o=slot(S.sv.indexOf(t));p.tx=o.x+.09;p.ty=o.y+.07}
+else{const t=p.srv;if(!S.sv.includes(t)||t.st=='boot'||t.q>=6){p.d=1;p.vy=0;S.drop++}else{t.q++;p.gone=1}}}
+S.ps=S.ps.filter(p=>!p.gone&&p.y<1.1);
+for(const s of S.sv){if(s.st=='boot'){s.b+=dt;if(s.b>=1.5)s.st='up'}else if(s.q>0){s.w+=dt;if(s.w>=.45){s.w=0;s.q--;S.ok++}}}
+S.sv=S.sv.filter(s=>!(s.st=='drain'&&s.q==0));S.cost+=S.sv.length*dt;
+S.chk+=dt;if(S.chk>=1.2){S.chk=0;const ups=S.sv.filter(s=>s.st=='up').length,u=rate/(Math.max(1,ups)*2.2),U=Math.round(u*100);
+if(m=='e'){if(u>.75&&S.sv.length<8){S.sv.push({q:0,st:'boot',b:0,w:0});S.cap(`Autoscaler: utilisation ${U}% > 75% → adding server ${S.sv.length}. It takes a moment to boot.`)}
+else if(u<.35&&ups>1&&!S.sv.some(s=>s.st!='up')){[...S.sv].reverse().find(s=>s.st=='up').st='drain';S.cap(`Autoscaler: utilisation ${U}% < 35% → draining a server (scale in). You stop paying for it.`)}
+else S.cap(`Autoscaler: utilisation ${U}% is within 35–75%, so no change.`)}
+else S.cap(u>1?`Fixed pool at ${U}% of capacity: queues overflow and requests are dropped.`:`Fixed pool at ${U}% utilisation${u<.45?': most of what you paid for sits idle.':'.'}`)}},
+draw(c,W,H,S,P){const X=x=>x*W,Y=y=>y*H,lw=Math.min(96,W*.2);
+for(let k=0;k<3;k++)ln(c,X(.08),Y(.3+k*.2),X(.3),Y(.5),P.soft,2);
+for(let i=0;i<S.sv.length;i++){const o=slot(i);ln(c,X(.3),Y(.5),X(o.x+.09),Y(o.y+.07),P.soft,1.5)}
+for(let k=0;k<3;k++){dot(c,X(.08),Y(.3+k*.2),11,TC[k]);tx(c,TN[k],X(.08),Y(.3+k*.2)+22,P.ink,12)}
+bx(c,X(.3)-lw/2,Y(.5)-18,lw,36,P.bg,P.ink);tx(c,'Balancer',X(.3),Y(.5),P.ink,12);
+S.sv.forEach((s,i)=>{const o=slot(i),x=X(o.x),y=Y(o.y),w=X(.18),h=Y(.14);c.globalAlpha=s.st=='drain'?.5:1;
+bx(c,x,y,w,h,P.bg,s.st=='boot'?P.mute:P.ink,2,s.st=='boot'?[5,4]:null);tx(c,'srv-'+(i+1),x+6,y+12,P.ink,12,'left');
+if(s.st=='boot'){ring(c,x+w-13,y+13,7,s.b/1.5,P.emd);tx(c,'booting',x+6,y+h-12,P.mute,11,'left',500)}
+else{const sw=(w-12)/6;for(let j=0;j<6;j++)bx(c,x+6+j*sw,y+h-18,sw-2,11,j<s.q?(s.q>=5?P.bad:P.emd):P.card)}
+if(s.st=='drain')tx(c,'draining',x+w-6,y+12,P.mute,11,'right',500);c.globalAlpha=1});
+for(const p of S.ps)dot(c,X(p.x),Y(p.y),4,p.d?P.bad:TC[p.k]);
+tx(c,`Servers ${S.sv.length} · Served ${S.ok} · Dropped ${S.drop}`,10,14,P.ink,13,'left');
+tx(c,`Metered: ${S.cost.toFixed(0)} server-seconds billed`,10,32,P.mute,12,'left',500)}});
+$('#a1s').onclick=()=>{S.spike=6}}};
+
+/* A2: image layers and copy-on-write */
+AN.u2={t:'How an image becomes containers',d:'Follow a Dockerfile as it builds read-only layers, then watch three containers share them and copy-on-write in action.',
+make(el){const LY=[['FROM python:3.12-slim','base OS + Python · 120 MB',DK,'#eef4fb'],['COPY requirements.txt .','requirements · 4 KB','#a9cdf0',DK],['RUN pip install -r requirements.txt','dependencies · 28 MB',EM,DK],['COPY app.py .','your code · 6 KB',PK,DK]];
+stage(el,{h:400,ph:[{d:2.2,c:'FROM: the base image becomes the bottom read-only layer.'},{d:1.8,c:'COPY: each instruction adds a new read-only layer on top.'},{d:2,c:'RUN pip install: dependencies get their own layer, cached for the next build.'},{d:1.8,c:'COPY app.py: your code is the last and smallest layer. The image is built.'},{d:2.6,c:'docker run × 3: each container gets only a thin writable layer on top of the same shared image.'},{d:2.8,c:'Copy-on-write: container 2 edits app.py. The file is copied up into its own layer; the image is untouched.'},{d:3.2,c:'Disk: the 148 MB image is stored once. Three VMs would need three full virtual disks.'}],
+draw(c,W,H,S,P,{i,p}){const nar=W<600,dx=10,dy=nar?12:28,dw=nar?W-20:W*.44,lh=nar?24:30;
+bx(c,dx,dy,dw,lh*4+30,DK,null);tx(c,'Dockerfile',dx+10,dy+14,'#9db4cf',12,'left');
+LY.forEach((l,j)=>{const y=dy+26+j*lh;if(i==j&&i<4)bx(c,dx+4,y,dw-8,lh-4,'#123d6b');tx(c,l[0],dx+10,y+lh/2-2,j<=i?'#d6e8ff':'#7f9cc0',nar?11.5:13,'left',500,true)});
+const sx=nar?10:W*.52,sw=nar?W-20:W*.46,cx=sx+sw/2,lw=Math.min(240,sw*.7),base=H-30,top=base-4*26,sy=j=>base-(j+1)*26;
+for(let j=0;j<4;j++){if(j>i)continue;let x=cx-lw/2,y=sy(j);if(j==i&&i<4){const e=E(cl01(p*1.3));x=Lp(dx+dw/2-lw/2,x,e);y=Lp(dy+26+j*lh,y,e)}
+bx(c,x,y,lw,22,LY[j][2],P.ink,1.5);tx(c,LY[j][1],x+lw/2,y+11,LY[j][3],11.5)}
+if(i>=3)tx(c,'image tindahan:v2 — read-only',cx,base+12,P.mute,11.5,'center',500);
+if(i>=4){const cw=Math.min(120,(sw-20)/3),cy=top-62;for(let k=0;k<3;k++){const a=i==4?E(p):1,ccx=sx+sw*(k+.5)/3,y=cy-(1-a)*24;c.globalAlpha=a;
+ln(c,ccx,y+26,cx,top,P.mute,1.5,[4,4]);const ed=k==1&&(i>5||(i==5&&p>.9));bx(c,ccx-cw/2,y,cw,26,PK,ed?P.emd:P.ink,ed?3:1.5);
+tx(c,ed?'app.py (copied)':'writable',ccx,y+13,DK,11.5);tx(c,'container '+(k+1),ccx,y-11,P.ink,12);c.globalAlpha=1}
+if(i==5){const e=E(p),ccx=sx+sw*1.5/3,fx=Lp(cx,ccx,e),fy=Lp(sy(3)+11,cy+13,e);bx(c,fx-9,fy-11,18,22,'#fff',DK,1.5);tx(c,'.py',fx,fy+2,DK,8)}
+if(i==6){c.globalAlpha=E(p);tx(c,'148 MB image stored once + a few KB per container',sx+sw/2,cy-48,P.ink,nar?11.5:13);tx(c,'Three VMs: three full disks of about 2 GB each',sx+sw/2,cy-30,P.mute,nar?11.5:12,'center',500);c.globalAlpha=1}}}})}};
+
+/* A3: retries and the circuit breaker */
+AN.u3={t:'Retries, overload and the circuit breaker',d:'Every dot is an order calling Payments. Make Payments fail, then compare retries with and without a breaker.',
+make(el){stage(el,{h:360,ctrls:ck('a3f','Payments failing',false)+sl('a3t','Retries',[['0','0'],['1','1'],['2','2'],['3','3']])+ck('a3b','Circuit breaker',true)+rg('a3r','Orders',1,6,1,3,'/s'),
+init0(){setv('a3t','2')},
+init(S){S.ps=[];S.h=[];S.br='closed';S.bt=0;S.tr=0;S.ok=0;S.fail=0;S.later=0;S.calls=0;S.ord=0;S.acc=0;S.ct=[];S.fx=[];S.fl=0;S.load=0;S.cap('Orders call Payments for every checkout. Tick “Payments failing” to see what happens.')},
+step(S,dt){const fl=val('a3f'),rt=+val('a3t'),cb=val('a3b');if(!cb){S.br='closed';S.tr=0}
+S.acc+=val('a3r')*dt;while(S.acc>=1){S.acc--;S.ord++;S.ps.push({x:.06,y:.42+Math.random()*.16,tx:.22,ty:.5,v:.55,k:'o'})}
+S.ct=S.ct.filter(t=>S.t-t<1.5);const load=S.ct.length/1.5,cap=4;S.load=load;
+if(S.br=='open'){S.bt+=dt;if(S.bt>=3){S.br='half';S.cap('Breaker HALF-OPEN: one trial call is let through to test whether Payments has recovered.')}}
+for(const p of S.ps){if(!mv(p,dt))continue;
+if(p.k=='o'){p.k='c';p.a=0;p.x=.35;p.tx=.55;p.ty=.5;p.v=.6}
+else if(p.k=='c'&&!p.past){if(S.br=='open'||(S.br=='half'&&S.tr)){p.k='f';p.ty=.86;S.later++;continue}if(S.br=='half'){S.tr=1;p.trial=1}p.past=1;p.tx=.74}
+else if(p.k=='c'){S.calls++;S.ct.push(S.t);S.fl=.15;const fp=Math.min(.97,(fl?.75:.03)+(load>cap?.35:0));p.ok=Math.random()>fp;p.k='r';p.tx=.36;p.past=0}
+else if(p.k=='r'){if(cb){S.h.push(p.ok);if(S.h.length>10)S.h.shift()}
+if(p.trial){p.trial=0;S.tr=0;if(p.ok){S.br='closed';S.h=[];S.cap('Trial call succeeded: breaker CLOSED again and traffic flows normally.')}else{S.br='open';S.bt=0;S.cap('Trial call failed: breaker OPEN again for another 3 s.')}}
+else if(cb&&S.br=='closed'&&S.h.length>=6&&S.h.filter(x=>!x).length/S.h.length>=.5){S.br='open';S.bt=0;S.h=[];S.cap('Breaker OPEN: half of recent calls failed. New calls fail fast to the “pay later” queue for 3 s, giving Payments room to recover.')}
+if(p.ok){S.ok++;p.k='d';p.tx=.06;p.ty=p.y}
+else if(p.a<rt){p.k='c';p.a++;p.x=.35;p.tx=.55;p.ty=.5;if(!cb)S.cap(`Retry ${p.a} of ${rt}: the failed call is sent again${load>cap?' — Payments is now overloaded by retries, so even more calls fail':''}.`)}
+else{S.fail++;p.gone=1;S.fx.push({t:0})}}
+else p.gone=1}
+S.ps=S.ps.filter(p=>!p.gone);S.fx.forEach(f=>f.t+=dt);S.fx=S.fx.filter(f=>f.t<.8);S.fl=Math.max(0,S.fl-dt)},
+draw(c,W,H,S,P){const X=x=>x*W,Y=y=>y*H,cb=val('a3b'),fl=val('a3f');
+ln(c,X(.35),Y(.5),X(.51),Y(.5),P.soft,3);ln(c,X(.59),Y(.5),X(.74),Y(.5),P.soft,3);ln(c,X(.55),Y(.5),X(.55),Y(.8),P.soft,2,[4,4]);
+for(let k=0;k<3;k++)dot(c,X(.05),Y(.42+k*.08),7,P.mute);tx(c,'Users',X(.05),Y(.68),P.ink,12);
+bx(c,X(.22),Y(.5)-30,X(.13),60,P.bg,P.ink);tx(c,'Orders',X(.285),Y(.5),P.ink,12);
+for(const f of S.fx){c.globalAlpha=1-f.t/.8;tx(c,'✕',X(.285),Y(.5)-44,P.bad,18);c.globalAlpha=1}
+bx(c,X(.74),Y(.5)-30,X(.14),60,S.fl>0?P.card:P.bg,fl?P.bad:P.ink,2);tx(c,'Payments',X(.81),Y(.5)-8,P.ink,12);if(fl)tx(c,'502 errors',X(.81),Y(.5)+10,P.bad,11);
+const lr=Math.min(2,S.load/4),mw=X(.14);bx(c,X(.74),Y(.5)+36,mw,8,P.card);bx(c,X(.74),Y(.5)+36,mw*lr/2,8,lr>1?P.bad:P.emd);ln(c,X(.74)+mw/2,Y(.5)+33,X(.74)+mw/2,Y(.5)+47,P.ink,1.5);
+tx(c,`load ${S.load.toFixed(1)}/s · capacity 4/s`,X(.81),Y(.5)+58,lr>1?P.bad:P.mute,11,'center',500);
+const gx=X(.55),gy=Y(.5);if(!cb){ln(c,X(.51),gy,X(.59),gy,P.soft,3);tx(c,'No breaker',gx,gy-28,P.mute,12)}
+else{const col=S.br=='closed'?P.emd:S.br=='open'?P.bad:P.warn;dot(c,X(.51),gy,4,col);dot(c,X(.59),gy,4,col);
+if(S.br=='closed')ln(c,X(.51),gy,X(.59),gy,col,4);else if(S.br=='open')ln(c,X(.51),gy,X(.585),gy-22,col,4);else ln(c,X(.51),gy,X(.59),gy-8,col,4,[5,3]);
+tx(c,'Breaker: '+S.br.toUpperCase().replace('HALF','HALF-OPEN'),gx,gy-36,col,12)}
+bx(c,X(.46),Y(.8),X(.18),Y(.13),P.bg,P.warn,2);tx(c,`Pay later: ${S.later}`,X(.55),Y(.865),P.ink,12);
+for(const p of S.ps){const col=p.k=='o'?P.ink:p.k=='c'?(p.a?P.pkl:P.ink):p.k=='r'?(p.ok?P.emd:P.bad):p.k=='f'?P.warn:P.emd;dot(c,X(p.x),Y(p.y),p.k=='c'&&p.a?5:4,col)}
+tx(c,`Orders OK ${S.ok} · Failed ${S.fail} · Pay later ${S.later}`,10,14,P.ink,13,'left');
+tx(c,`Calls to Payments per order: ${(S.calls/Math.max(1,S.ord)).toFixed(2)}×   (pink dots are retries)`,10,32,P.mute,12,'left',500)}})}};
+
+/* A4: reconcile loop */
+AN.u4={t:'The reconcile loop',d:'Follow one kubectl apply through the control plane, then watch Kubernetes heal itself when a node dies.',
+make(el){const NM={kub:'kubectl',api:'API server',etcd:'etcd',ctrl:'Controller',sch:'Scheduler'},C={kub:[.12,.06],api:[.47,.06],etcd:[.84,.06],ctrl:[.27,.3],sch:[.7,.3]};
+stage(el,{h:420,ph:[{d:2,c:'kubectl apply sends a Deployment asking for 3 replicas to the API server.'},{d:1.8,c:'The API server validates it and stores the desired state in etcd.'},{d:2.4,c:'The controller loop compares desired (3) with actual (0) and creates 3 Pod objects.'},{d:2.4,c:'The scheduler assigns each Pending Pod to a node with free CPU.'},{d:2,c:'Each node’s kubelet pulls the image and starts the container.'},{d:1.8,c:'Desired 3 = actual 3. The loop keeps watching.'},{d:1.8,c:'node-2 goes down. Its Pod is lost: actual is now 2.'},{d:2.6,c:'The controller sees 2 ≠ 3 and creates a replacement; the scheduler places it on node-3.'},{d:2,c:'The new Pod starts. Self-healing: 3/3 ready again, and nobody typed a command.'}],
+draw(c,W,H,S,P,{i,p}){const bw=Math.min(140,W*.27),bh=34,cx=k=>clamp(C[k][0]*W,bw/2+6,W-bw/2-6),cy=k=>C[k][1]*H,mid=k=>[cx(k),cy(k)+bh/2];
+const hl={0:['kub','api'],1:['api','etcd'],2:['ctrl'],3:['sch'],5:['ctrl'],7:['ctrl','sch']}[i]||[];
+const nw=W*.3,nx=n=>W*(.02+n*.33),ny=H*.56,nh=H*.4,r=Math.min(17,nw*.14),slot=(n,s)=>[nx(n)+nw*(s?.72:.3),ny+nh*.6];
+const [ax,ay]=mid('api');for(const k of ['kub','etcd','ctrl','sch']){const [x,y]=mid(k);ln(c,x,y,ax,ay,P.soft,2)}
+for(let n=0;n<3;n++)ln(c,ax,ay,nx(n)+nw/2,ny,P.soft,1.5,[4,4]);
+const act=i<4?0:i==4?(p>.95?3:0):i==5?3:i==6?(p>.4?2:3):i==7?2:(p>.95?3:2);
+for(const k in C){const on=hl.includes(k),x=cx(k)-bw/2,y=cy(k),h=bh+(k=='ctrl'?16:0);bx(c,x,y,bw,h,on?EM:P.bg,P.ink);tx(c,NM[k],cx(k),y+17,on?DK:P.ink,13);
+if(k=='ctrl'){tx(c,`desired ${i>=2?3:0} · actual ${act}`,cx(k),y+36,on?DK:P.mute,11,'center',500);if([2,5,7].includes(i))ring(c,x+14,y+17,7,.75,on?DK:P.ink,2.5,S.t*5)}}
+if(i>=1&&(i>1||p>.8))tx(c,'replicas: 3',cx('etcd'),cy('etcd')+bh+12,P.emd,12);
+if(i==0||i==1){const [x1,y1]=mid(i?'api':'kub'),[x2,y2]=mid(i?'etcd':'api'),e=E(p);doc(c,Lp(x1,x2,e),Lp(y1,y2,e))}
+for(let n=0;n<3;n++){const dn=n==1&&i>=6;bx(c,nx(n),ny,nw,nh,P.bg,dn?P.bad:P.ink,2,dn?[6,4]:null);tx(c,'node-'+(n+1),nx(n)+8,ny+14,P.ink,13,'left');
+tx(c,dn?'NotReady':'kubelet',nx(n)+8,ny+31,dn?P.bad:(i==4||i==8)?P.emd:P.mute,11,'left',600)}
+const gy=cy('api')+bh+30,pod=(x,y,mode,q)=>{if(mode=='g'){c.setLineDash([4,3]);c.beginPath();c.arc(x,y,r,0,7);c.strokeStyle=P.ink;c.lineWidth=2;c.stroke();c.setLineDash([])}
+else if(mode=='s'){dot(c,x,y,r,P.card);c.beginPath();c.arc(x,y,r,0,7);c.strokeStyle=P.ink;c.lineWidth=1.5;c.stroke();ring(c,x,y,r-4,q,P.emd,3)}
+else{dot(c,x,y,r,mode=='x'?P.bad:EM);tx(c,'pod',x,y,mode=='x'?'#fff':DK,10)}};
+for(let j=0;j<3;j++){const g=[ax+(j-1)*(r*2.4),gy],s=slot(j,0);if(i<2)continue;
+if(i==2){c.globalAlpha=p;pod(g[0],g[1],'g');c.globalAlpha=1}else if(i==3){const e=E(p);pod(Lp(g[0],s[0],e),Lp(g[1],s[1],e),'g')}
+else if(i==4)pod(s[0],s[1],p>.95?'r':'s',p);else if(j==1&&i>=6){if(i==6){c.globalAlpha=1-p;pod(s[0],s[1],'x');c.globalAlpha=1}}else pod(s[0],s[1],'r')}
+if(i>=7){const s=slot(2,1);if(i==7){if(p<.3){c.globalAlpha=p/.3;pod(ax,gy,'g');c.globalAlpha=1}else{const e=E((p-.3)/.7);pod(Lp(ax,s[0],e),Lp(gy,s[1],e),'g')}}else pod(s[0],s[1],p>.95?'r':'s',p)}}})}};
+
+/* A5: CI/CD and GitOps */
+AN.u5={t:'From git push to a self-healing cluster',d:'One commit flows through CI into a registry, Git records the new version, and Argo CD makes the cluster match — even after someone edits it by hand.',
+make(el){stage(el,{h:400,ph:[{d:1.8,c:'git push: your commit lands in the app repository.'},{d:2.6,c:'GitHub Actions builds the image, runs the tests and scans for vulnerabilities.'},{d:1.8,c:'The image tindahan:v2 is pushed to the container registry.'},{d:2.2,c:'The pipeline commits the new tag to the config repo: image v1 → v2. Git now describes the desired state.'},{d:2.2,c:'Argo CD compares Git with the live cluster: OutOfSync.'},{d:3,c:'Argo CD syncs. Kubernetes rolls the pods from v1 to v2, one at a time.'},{d:1.6,c:'Synced: the live cluster matches Git.'},{d:2,c:'Someone runs kubectl edit by hand. The live pod no longer matches Git: drift!'},{d:2.2,c:'Self-heal: Argo CD reverts the change. To really change the cluster, change Git.'}],
+draw(c,W,H,S,P,{i,p}){const bw=Math.min(150,W*.27),cxp=f=>clamp(f*W,bw/2+6,W-bw/2-6),Bx={dev:[cxp(.14),H*.06,46],act:[cxp(.5),H*.06,76],reg:[cxp(.86),H*.06,46],cfg:[cxp(.14),H*.6,46],argo:[cxp(.5),H*.6,46]};
+const hl={0:['dev','act'],1:['act'],2:['reg'],3:['cfg'],4:['argo'],5:['argo'],6:['argo'],8:['argo']}[i]||[],ctr=k=>[Bx[k][0],Bx[k][1]+Bx[k][2]/2];
+const kx=Math.max(W*.68,Bx.argo[0]+bw/2+12),ky=H*.48,kw=W-8-kx,kh=H*.46;
+ar(c,Bx.dev[0]+bw/2,ctr('dev')[1],Bx.act[0]-bw/2-2,ctr('dev')[1],P.mute);ar(c,Bx.act[0]+bw/2,ctr('dev')[1],Bx.reg[0]-bw/2-2,ctr('dev')[1],P.mute);
+ar(c,Bx.reg[0],Bx.reg[1]+46,Bx.cfg[0],Bx.cfg[1]-2,P.mute,1.5,[5,4]);ar(c,Bx.cfg[0]+bw/2,ctr('cfg')[1],Bx.argo[0]-bw/2-2,ctr('cfg')[1],P.mute);ar(c,Bx.argo[0]+bw/2,ctr('argo')[1],kx-2,ctr('argo')[1],P.mute);
+const T={dev:['Developer','git push'],act:[bw<130?'Actions':'GitHub Actions',''],reg:['Registry',i>2||(i==2&&p>.9)?'v1 · v2':'v1'],cfg:['Config repo',i>3||(i==3&&p>.7)?'image: v2':'image: v1'],
+argo:['Argo CD',i<4?'Synced':i==4?'OutOfSync':i==5?'Syncing…':i==6?'Synced':i==7?(p>.4?'OutOfSync':'Synced'):(p>.5?'Synced':'Self-healing…')]};
+for(const k in Bx){const [x,y,h]=Bx[k],on=hl.includes(k);bx(c,x-bw/2,y,bw,h,on?EM:P.bg,P.ink);tx(c,T[k][0],x,y+14,on?DK:P.ink,13);
+if(k=='act'){['build','test','scan'].forEach((s,j)=>{const ok=i>1||(i==1&&p>(j+1)/3.4);tx(c,(ok?'✓ ':'· ')+s,x,y+32+j*14,on?DK:ok?P.emd:P.mute,11,'center',600)})}
+else{const v=T[k][1],col=on?DK:k=='argo'?(v=='Synced'?P.emd:v=='OutOfSync'?P.bad:P.warn):(k=='cfg'&&v.includes('v2'))?P.emd:P.mute;tx(c,v,x,y+32,col,12,'center',600)}}
+if(i==4){const [x,y]=ctr('argo');c.beginPath();c.arc(x,y,bw/2+8,S.t*4,S.t*4+1.1);c.strokeStyle=P.warn;c.lineWidth=3;c.stroke()}
+const mvT=(a,b,lbl)=>{const e=E(p),[x1,y1]=ctr(a),[x2,y2]=ctr(b),x=Lp(x1,x2,e),y=Lp(y1,y2,e);bx(c,x-16,y-11,32,22,PK,DK,1.5);tx(c,lbl,x,y,DK,11)};
+if(i==0)mvT('dev','act','a1f');if(i==2)mvT('act','reg','v2');if(i==3)mvT('reg','cfg','v2');
+bx(c,kx,ky,kw,kh,P.card,P.ink);tx(c,'Cluster (live)',kx+kw/2,ky+14,P.ink,12);
+const r=Math.min(16,kw*.13);for(let j=0;j<3;j++){const x=kx+kw*(j+.5)/3,y=ky+kh*.58,v=i<5?1:i==5?(p>(j+1)/3.6?2:1):2,bad=j==1&&((i==7&&p>.3)||(i==8&&p<.5));
+dot(c,x,y,r,bad?P.bad:v==2?EM:PK);c.beginPath();c.arc(x,y,r,0,7);c.strokeStyle=DK;c.lineWidth=1.5;c.stroke();tx(c,bad?'edit':'v'+v,x,y,bad?'#fff':DK,10.5)}}})}};
+
+/* A6: scale to zero */
+AN.u6={t:'Scale from zero, and back',d:'Events queue in the broker. Function instances start cold, work through the queue, then disappear when idle. Press Burst.',
+make(el){const S=stage(el,{h:380,ctrls:rg('a6r','Steady traffic',0,8,1,0,'/s')+'<button class="btn pri" id="a6b">Burst of 20 events</button>'+rg('a6c','Concurrency per instance',1,5,1,2)+rg('a6k','Cold start',.2,3,.2,1.4,' s')+sl('a6m','Min scale',[['0','0 (scale to zero)'],['1','1 (keep one warm)']]),
+init(S){S.q=0;S.fly=[];S.go=[];S.ins=[];S.acc=0;S.burst=0;S.cold=0;S.done=0;S.bill=0;S.chk=0;S.zero=0;S.auto=1;S.cap('Nothing is running and nothing is billed. A burst of events arrives in a moment…')},
+step(S,dt){if(S.auto&&S.t>1.5){S.auto=0;S.burst=20}
+if(S.burst>0){const n=Math.min(S.burst,dt*20);S.burst-=n;S.acc+=n}S.acc+=val('a6r')*dt;
+while(S.acc>=1){S.acc--;S.fly.push({p:0,y:Math.random()})}
+S.fly.forEach(f=>f.p+=dt*2);S.q+=S.fly.filter(f=>f.p>=1).length;S.fly=S.fly.filter(f=>f.p<1);
+const conc=val('a6c'),ckt=val('a6k'),mn=+val('a6m');
+for(const n of S.ins){if(n.st=='bye'){n.a-=dt*3;continue}n.a=Math.min(1,n.a+dt*3);
+if(n.st=='cold'){n.c+=dt;if(n.c>=ckt){n.st='warm';S.cap(`${n.id} is warm after a ${ckt.toFixed(1)} s cold start and starts pulling events from the queue.`)}continue}
+n.b=n.b.map(x=>x-dt);S.done+=n.b.filter(x=>x<=0).length;n.b=n.b.filter(x=>x>0);
+while(n.b.length<conc&&S.q>0){S.q--;n.b.push(.9);S.go.push({n,p:0})}n.idle=n.b.length?0:n.idle+dt}
+S.go.forEach(g=>g.p+=dt*3);S.go=S.go.filter(g=>g.p<1);
+let live=S.ins.filter(n=>n.st!='bye');
+for(const n of [...live])if(n.st=='warm'&&!n.b.length&&n.idle>=3&&live.length>mn){n.st='bye';live=live.filter(x=>x!=n);S.cap(live.length?`${n.id} was idle for 3 s → removed. ${live.length} instance(s) left.`:'Scaled to zero: no instances, no bill. The next event will pay a cold start.')}
+S.ins=S.ins.filter(n=>!(n.st=='bye'&&n.a<=0));
+S.chk+=dt;if(S.chk>=.4){S.chk=0;const busy=live.reduce((a,n)=>a+n.b.length,0),want=clamp(Math.ceil((S.q+busy)/conc),mn,6);
+if(want>live.length){const add=want-live.length,was=live.length;for(let k=0;k<add;k++)S.ins.push({id:'fn-'+(++S.cold),st:'cold',c:0,b:[],idle:0,a:0});
+S.cap(was?`${S.q} events waiting → the autoscaler adds ${add} instance(s): ${was} → ${want}.`:`Scale from zero: ${S.q} event(s) waiting and nothing running → starting ${add} instance(s). Each pays a cold start.`)}}
+live=S.ins.filter(n=>n.st!='bye');S.bill+=live.length*dt;if(!live.length)S.zero+=dt},
+draw(c,W,H,S,P){const ckt=val('a6k'),conc=val('a6c'),px=8,pw=Math.min(90,Math.max(64,W*.17)),py=H*.42,nar=W<600;
+bx(c,px,py-28,pw,56,P.bg,P.ink);tx(c,'Producer',px+pw/2,py-8,P.ink,12);if(!nar)tx(c,'orders svc',px+pw/2,py+10,P.mute,11,'center',500);
+const qx=px+pw+14,qw=W*.56-qx;bx(c,qx-6,py-40,qw+12,80,null,P.ink,2,[5,4]);tx(c,'Broker queue',qx+qw/2,py-52,P.ink,12);
+const n=Math.max(1,Math.floor(qw/11)),shown=Math.min(S.q,n*3);for(let j=0;j<shown;j++)dot(c,qx+5+(j%n)*11,py-16+Math.floor(j/n)*16,4,P.pkl);
+if(S.q>n*3)tx(c,'+'+(S.q-n*3),qx+qw-4,py+30,P.pkl,11,'right');tx(c,`${S.q} waiting`,qx+qw/2,py+54,P.ink,12);
+for(const f of S.fly)dot(c,Lp(px+pw,qx,f.p),Lp(py,py-16+f.y*32,f.p),4,P.ink);
+const gx=W*.6,gw=W-8-gx,y0=H*.09,cw=(gw-8)/2,ch=(H*.84-y0-18)/4,sl_=i=>[gx+(i%2)*(cw+8),y0+Math.floor(i/2)*(ch+6)];
+tx(c,'Function instances',gx,y0-12,P.ink,12,'left');
+S.ins.slice(0,8).forEach((m,i)=>{const [x,y]=sl_(i);c.globalAlpha=clamp(m.a,0,1);
+if(m.st=='cold'){bx(c,x,y,cw,ch,P.bg,P.warn,2,[5,4]);ring(c,x+cw-15,y+ch/2,8,m.c/ckt,P.warn);tx(c,'cold start',x+7,y+ch-12,P.warn,11,'left',600)}
+else{bx(c,x,y,cw,ch,P.bg,P.emd,2.5);for(let k=0;k<conc;k++)dot(c,x+11+k*12,y+ch-13,4.5,k<m.b.length?P.pkl:P.soft);if(!m.b.length){ring(c,x+cw-15,y+ch/2,8,Math.max(0,1-m.idle/3),P.mute,2);tx(c,'idle',x+cw-30,y+ch/2,P.mute,11,'right',500)}}
+tx(c,m.id,x+7,y+13,P.ink,12,'left');c.globalAlpha=1});
+for(const g of S.go){const i=S.ins.indexOf(g.n);if(i<0||i>7)continue;const [x,y]=sl_(i);dot(c,Lp(qx+qw,x+cw/2,g.p),Lp(py,y+ch/2,g.p),4,P.pkl)}
+const live=S.ins.filter(m=>m.st!='bye').length;
+tx(c,`Instances ${live} · Cold starts ${S.cold} · Done ${S.done}`,8,H-28,P.ink,12.5,'left');
+tx(c,`Billed ${S.bill.toFixed(1)} instance-seconds · ${S.zero.toFixed(0)} s at zero`,8,H-11,P.mute,12,'left',500)}});
+$('#a6b').onclick=()=>{S.burst+=20}}};
+
+/* A7: HPA */
+AN.u7={t:'Watch the autoscaler think',d:'Traffic flows to pods and each pod’s CPU gauge fills. Every 3 s the HPA applies its formula. Try the flash sale.',
+make(el){const S=stage(el,{h:420,ctrls:rg('a7r','Traffic',5,80,5,20,'/s')+rg('a7t','Target CPU',40,90,5,60,'%')+'<button class="btn pri" id="a7s">Flash sale ×3 (10 s)</button>',
+init(S){S.pods=[{st:'up',b:0},{st:'up',b:0}];S.h=[];S.hc=0;S.hpa=0;S.low=0;S.sale=0;S.ps=[];S.acc=0;S.rr=0;S.err=0;S.tot=0;S.u=0;S.cap('Every 3 s the HPA computes desired = ceil(pods × current CPU ÷ target CPU).')},
+step(S,dt){const load=val('a7r')*(S.sale>0?3:1),tg=val('a7t')/100;S.sale=Math.max(0,S.sale-dt);
+for(const p of S.pods)if(p.st=='boot'){p.b+=dt;if(p.b>=2.5)p.st='up'}
+const up=S.pods.filter(p=>p.st=='up'),u=load/(Math.max(1,up.length)*10),ef=u>1?(u-1)/u:0;S.u=u;S.tot+=load*dt;S.err+=load*ef*dt;
+S.hc+=dt;if(S.hc>=.25){S.hc=0;S.h.push([Math.min(u*100,150),up.length]);if(S.h.length>120)S.h.shift()}
+S.acc+=Math.min(load,40)*.5*dt;while(S.acc>=1){S.acc--;if(!up.length)break;S.ps.push({p:0,t:up[S.rr++%up.length],bad:Math.random()<ef})}
+S.ps.forEach(q=>q.p+=dt*1.4);S.ps=S.ps.filter(q=>q.p<(q.bad?1.5:1)&&S.pods.includes(q.t));
+S.hpa+=dt;if(S.hpa>=3){S.hpa=0;const cur=up.length,bt=S.pods.length-cur,want=clamp(Math.ceil(cur*u/tg),1,10),U=Math.round(u*100),T=Math.round(tg*100);
+const msg=`HPA: CPU ${U}% vs target ${T}% → ceil(${cur} × ${U} ÷ ${T}) = ${want}.`;
+if(want>cur+bt){const n=want-cur-bt;for(let k=0;k<n;k++)S.pods.push({st:'boot',b:0});S.low=0;S.cap(msg+` Starting ${n} pod(s); each needs about 2.5 s before it is ready.`)}
+else if(want<cur){S.low+=3;if(S.low>=6){const n=cur-want;for(let k=0;k<n;k++){const j=S.pods.map(p=>p.st).lastIndexOf('up');S.pods.splice(j,1)}S.low=0;S.cap(msg+` Lower for 6 s → removing ${n} pod(s).`)}else S.cap(msg+' Waiting out the stabilization window before scaling in.')}
+else{S.low=0;S.cap(msg+(bt?' New pods are still starting.':' No change.'))}}},
+draw(c,W,H,S,P){const tg=val('a7t'),x0=40,y0=12,cw=W-50,chh=H*.36,yv=v=>y0+chh*(1-v/150),xv=i=>x0+cw*i/119;
+bx(c,x0,y0,cw,chh,null,P.soft,1);for(const v of [0,50,100,150]){ln(c,x0,yv(v),x0+cw,yv(v),P.soft,1);tx(c,v+'%',x0-5,yv(v),P.mute,10.5,'right',500)}
+ln(c,x0,yv(tg),x0+cw,yv(tg),P.ink,1.5,[6,5]);tx(c,'target',x0+cw-4,yv(tg)-9,P.ink,11,'right');
+if(S.h.length>1){c.beginPath();S.h.forEach((h,i)=>{const x=xv(i+120-S.h.length),y=yv(h[0]);i?c.lineTo(x,y):c.moveTo(x,y)});c.strokeStyle=P.emd;c.lineWidth=2.5;c.stroke();
+c.beginPath();S.h.forEach((h,i)=>{const x=xv(i+120-S.h.length),y=yv(h[1]*15);i?(c.lineTo(x,yv(S.h[i-1][1]*15)),c.lineTo(x,y)):c.moveTo(x,y)});c.strokeStyle=P.pkl;c.lineWidth=2;c.stroke()}
+tx(c,'CPU %',x0+6,y0+12,P.emd,12,'left');tx(c,'pods (×15)',x0+56,y0+12,P.pkl,12,'left');
+const up=S.pods.filter(p=>p.st=='up').length;tx(c,`${up} ready · errors ${(S.tot?S.err/S.tot*100:0).toFixed(1)}%${S.sale>0?' · SALE!':''}`,x0+cw-6,y0+chh-12,P.ink,12,'right');
+const py=H*.5,ph=H*.44,sw=Math.min(70,W*.16),sx=Math.max(W*.14,12+sw/2+14),axx=Math.max(W*.28,sx+sw/2+14),aw=W-8-axx,pw=(aw-36)/10;
+for(let k=0;k<3;k++)dot(c,12,py+ph*.3+k*16,6,P.mute);bx(c,sx-sw/2,py+ph*.3,sw,34,P.bg,P.ink);tx(c,'Service',sx,py+ph*.3+17,P.ink,11.5);
+const u=S.u;S.pods.forEach((p,i)=>{const x=axx+i*(pw+4);if(p.st=='boot'){bx(c,x,py,pw,ph,P.bg,P.mute,2,[4,3]);ring(c,x+pw/2,py+ph/2,Math.min(8,pw/2-2),p.b/2.5,P.warn)}
+else{const f=Math.min(u,1);bx(c,x,py,pw,ph,P.bg,P.ink);bx(c,x+2,py+ph-(ph-4)*f-2,pw-4,(ph-4)*f,u<.8?EM:u<=1?P.warn:P.bad);if(pw>34)tx(c,Math.round(Math.min(u,1.5)*100)+'%',x+pw/2,py+12,P.ink,11)}});
+tx(c,'pods',axx,py-10,P.mute,11,'left',500);
+for(const q of S.ps){const i=S.pods.indexOf(q.t),px=axx+i*(pw+4)+pw/2,ty=py+ph*.3;let x,y;
+if(q.p<.5){x=Lp(12,sx,q.p*2);y=py+ph*.3+16}else if(q.p<=1){x=Lp(sx,px,(q.p-.5)*2);y=Lp(py+ph*.3+16,ty,(q.p-.5)*2)}else{x=Lp(px,sx,(q.p-1)*2);y=Lp(ty,py+ph*.3+16,(q.p-1)*2)}
+dot(c,x,y,3.5,q.bad&&q.p>.9?P.bad:P.ink)}bx(c,sx-sw/2,py+ph*.3,sw,34,P.bg,P.ink);tx(c,'Service',sx,py+ph*.3+17,P.ink,11.5)}});
+$('#a7s').onclick=()=>{S.sale=10}}};
+
+/* A8: defense in depth */
+AN.u8={t:'Defense in depth',d:'Green dots are real users; red and amber dots are attacks. Each wall stops a different attack. Switch walls off one at a time and watch what gets through.',
+make(el){const G=[{k:'a8f',n:'Firewall / WAF',s:'Firewall',x:.32},{k:'a8a',n:'Authentication',s:'AuthN',x:.54},{k:'a8b',n:'RBAC',s:'RBAC',x:.76}];
+const AT=[{n:'SQL-injection',g:0,c:'bad',m:'Firewall/WAF dropped a SQL-injection request.'},{n:'forged-token',g:1,c:'bad',m:'Authentication rejected a forged token: 401 Unauthorized.'},{n:'leaked CI token',g:2,c:'warn',m:'RBAC denied: ci-deployer cannot get secrets (403 Forbidden).'}];
+stage(el,{h:380,ctrls:lg([{n:'User',c:'var(--emd)'},{n:'Attack',c:'var(--bad)'},{n:'Leaked CI token',c:'var(--warn)'}])+ck('a8s','TLS (HTTPS)',true)+ck('a8f','Firewall / WAF',true)+ck('a8a','Authentication',true)+ck('a8b','RBAC least privilege',true)+rg('a8r','Attack rate',0,3,.5,1,'/s'),
+init(S){S.ps=[];S.ua=0;S.aa=0;S.blk=[0,0,0];S.br=0;S.leak=0;S.ok=0;S.fx=[];S.fl=0;S.cap('All defenses are on. Real users get through; every attack is stopped somewhere.')},
+step(S,dt){S.ua+=1.2*dt;S.aa+=val('a8r')*dt;
+while(S.ua>=1){S.ua--;S.ps.push({x:.04,y:.22+Math.random()*.6,t:-1})}
+while(S.aa>=1){S.aa--;S.ps.push({x:.04,y:.22+Math.random()*.6,t:Math.floor(Math.random()*3)})}
+const on=G.map(g=>val(g.k)),tls=val('a8s');
+for(const p of S.ps){if(p.stop!=null){p.f+=dt;continue}const ox=p.x;p.x+=.2*dt;
+if(p.t<0&&!tls&&ox<.17&&p.x>=.17){S.leak++;S.fx.push({x:p.x,y:p.y,t:0});S.cap('An eavesdropper on public Wi-Fi read a password sent over plain HTTP. Turn TLS on.')}
+if(p.t>=0){const g=AT[p.t].g,gx=G[g].x;if(on[g]&&ox<gx&&p.x>=gx){p.x=gx;p.stop=g;p.f=0;S.blk[g]++;S.cap(AT[p.t].m)}}
+if(p.x>=.89){p.gone=1;if(p.t<0)S.ok++;else{S.br++;S.fl=.6;S.cap(`BREACH: a ${AT[p.t].n} attack reached the database because ${G[AT[p.t].g].n} is off.`)}}}
+S.ps=S.ps.filter(p=>!p.gone&&!(p.stop!=null&&p.f>1));S.fx.forEach(f=>f.t+=dt);S.fx=S.fx.filter(f=>f.t<1.2);S.fl=Math.max(0,S.fl-dt)},
+draw(c,W,H,S,P){const X=x=>x*W,Y=y=>y*H,tls=val('a8s'),nar=W<600;
+tx(c,'Internet',X(.04),Y(.18),P.mute,12,'left',500);
+const ex=X(.17),ey=Y(.9);c.beginPath();c.ellipse(ex,ey,14,8,0,0,7);c.strokeStyle=tls?P.mute:P.bad;c.lineWidth=2;c.stroke();dot(c,ex,ey,3.5,tls?P.mute:P.bad);tx(c,'eavesdropper',ex+20,ey,tls?P.mute:P.bad,11,'left',500);
+G.forEach((g,i)=>{const x=X(g.x),on=val(g.k);bx(c,x-5,Y(.23),10,Y(.6),on?EM:null,on?DK:P.mute,1.5,on?null:[5,5]);tx(c,nar?g.s:g.n,x,Y(.17),on?P.ink:P.mute,12);tx(c,`stopped ${S.blk[i]}`,x,Y(.9),P.mute,11,'center',500)});
+const dx=X(.89),dw=W-dx-6;bx(c,dx,Y(.36),dw,Y(.28),S.fl>0?P.bad:P.card,P.ink);tx(c,nar?'DB':'Database',dx+dw/2,Y(.46),S.fl>0?'#fff':P.ink,12);if(!nar)tx(c,'+ secrets',dx+dw/2,Y(.54),S.fl>0?'#fff':P.mute,11,'center',500);
+for(const f of S.fx){c.globalAlpha=1-f.t/1.2;ln(c,ex,ey-8,X(f.x),Y(f.y),P.bad,1.5,[3,3]);c.globalAlpha=1}
+for(const p of S.ps){const x=X(p.x),y=Y(p.y);if(p.stop!=null){c.globalAlpha=Math.max(0,1-p.f);tx(c,'✕',x-12,y,P.bad,16);c.globalAlpha=1;continue}
+if(p.t<0){dot(c,x,y,5,P.emd);if(tls){c.beginPath();c.arc(x,y,8,0,7);c.strokeStyle=P.emd;c.lineWidth=1.5;c.stroke()}else tx(c,'pw',x+11,y,P.bad,10,'left')}
+else dot(c,x,y,5,AT[p.t].c=='bad'?P.bad:P.warn)}
+tx(c,`Users served ${S.ok} · Breaches ${S.br} · Passwords leaked ${S.leak}`,10,14,P.ink,13,'left');
+tx(c,tls?'TLS on: every request is encrypted (ringed dots)':'TLS off: requests travel as readable text',10,34,tls?P.mute:P.bad,12,'left',500)}})}};
+
+/* ---------- UNITS ---------- */
+const U=[
+{id:'u1',t:'Cloud Foundations',deck:'https://claude.ai/artifact/GLruomfpCSepb3HTJvT6WX',lede:'What makes something “cloud”, who manages which layer, and why paying for capacity only when you need it changes how we build.',keys:['NIST essential characteristics','IaaS · PaaS · FaaS · SaaS','Shared responsibility','Elasticity vs fixed capacity'],vt:'Who manages what?',vd:'Choose a service model. Green layers are run by the provider; pink layers are yours.',lt:'Elasticity simulator',ld:'Two days of demand against a fixed server pool and an autoscaled cloud pool.',refs:['Erl, T., & Barceló Monroy, E. (2023). Cloud computing: Concepts, technology, security, and architecture (2nd ed.). Pearson.','Mell, P., & Grance, T. (2011). The NIST definition of cloud computing (SP 800-145). NIST.','Davis, C. (2019). Cloud native patterns. Manning.'],
+q:[['A team pushes code to Heroku and never patches an OS. Which model is this?',['IaaS','PaaS','On-premises','Private cloud'],1,'In PaaS the provider runs the OS and runtime; you deploy code.'],['Being billed per GB-month of storage reflects which NIST characteristic?',['Resource pooling','Broad network access','Measured service','On-demand self-service'],2,'Measured service: usage is metered and billed.']]},
+{id:'u2',t:'Linux, Virtualization & Containers',deck:'https://claude.ai/artifact/5ZHwBwqzEKYxyKmoxGjMdG',lede:'From hypervisors to containers: how one machine safely runs many workloads, and the Linux kernel features underneath Docker.',keys:['Hypervisors and VMs','Namespaces and cgroups','Images and layers','Density and start-up time'],vt:'VM vs container stack',vd:'Same three apps, two ways. Pick a Linux feature to see where it lives.',lt:'Host packing',ld:'How many workloads fit on one machine as VMs versus containers?',refs:['Erl, T., & Barceló Monroy, E. (2023). Cloud computing (2nd ed.). Pearson.','Linux man-pages: namespaces(7), cgroups(7).','Docker documentation: Storage drivers (overlay2).'],
+q:[['Why can a host usually run more containers than VMs?',['Containers use faster CPUs','Containers share the host kernel instead of each booting a guest OS','VMs cannot use more than 4 GB','Containers compress memory'],1,'No guest OS per instance means far less memory overhead.'],['Which Linux feature caps a container’s memory?',['Namespaces','cgroups','overlayfs','systemd'],1,'Control groups (cgroups) limit and account for CPU, memory and I/O.']]},
+{id:'u3',t:'Developing Cloud-Native Applications',deck:'https://claude.ai/artifact/NigmmWxazEhhmatkAPSUit',lede:'Breaking an app into services changes how you ship and how it fails. Resilience patterns keep one bad service from taking down the rest.',keys:['Monolith vs microservices','Twelve-factor apps','Timeouts and retries','Circuit breakers and fallbacks'],vt:'Blast radius',vd:'Ship a change or crash a component, then compare a monolith with microservices.',lt:'Resilience patterns',ld:'One simulated minute of Orders calling Payments. Tune timeouts, retries and the breaker.',refs:['Davis, C. (2019). Cloud native patterns. Manning.','Wiggins, A. (2017). The twelve-factor app. 12factor.net.'],
+q:[['Payments is failing and Orders retries 3 times with no breaker. Load on Payments…',['drops, because retries are cached','can reach 4× normal, making overload worse','stays the same','goes to zero'],1,'Each failed call can become up to 4 calls — a retry storm.'],['The main benefit of a circuit breaker is that it…',['makes Payments faster','fails fast and gives the failing service room to recover','encrypts traffic','removes the need for timeouts'],1,'An open breaker stops calls for a while and lets callers use a fallback.']]},
+{id:'u4',t:'Kubernetes',deck:'https://claude.ai/artifact/Fy9HkS1Nb725zn8goFXWJa',lede:'Declare what you want and let controllers make it so: scheduling, self-healing, scaling and rolling updates.',keys:['Control plane and nodes','Desired vs actual state','Deployments and ReplicaSets','Rolling updates'],vt:'Inside a cluster',vd:'Click any component, or play one kubectl apply from start to finish.',lt:'Cluster simulator',ld:'A live Deployment on a small cluster. Scale it, break a node, roll out a new version.',refs:['Burns, B., Beda, J., Hightower, K., & Evenson, L. (2022). Kubernetes: Up and running (3rd ed.). O’Reilly.','Kubernetes documentation: Deployments; Cluster architecture.'],
+q:[['You delete one Pod that belongs to a Deployment. What happens?',['It is gone until you re-apply','Its ReplicaSet creates a replacement','The whole Deployment restarts','The node reboots'],1,'The ReplicaSet controller sees actual < desired and creates a Pod.'],['maxSurge 1 and maxUnavailable 0 means…',['all old pods stop first','one extra new pod at a time; ready capacity never drops below desired','two pods can be down','updates are disabled'],1,'New pods must be ready before an old one is removed.']]},
+{id:'u5',t:'CI/CD & GitOps',deck:'https://claude.ai/artifact/AtipNTYRr5JmaMBtnQSHRt',lede:'Automate the path from commit to production, make Git the source of truth, and measure delivery with the four DORA metrics.',keys:['Pipeline stages','Shift-left testing and scanning','GitOps with Argo CD','DORA metrics'],vt:'From git push to running pod',vd:'Push a commit through the pipeline. Break a test, add a CVE, or cause drift by hand.',lt:'DORA metrics estimator',ld:'Change how the team works and see the four delivery metrics move.',refs:['Forsgren, N., Humble, J., & Kim, G. (2018). Accelerate. IT Revolution.','Argo CD documentation: Automated sync and self-heal.','GitHub Actions documentation.'],
+q:[['Someone runs kubectl scale by hand. With Argo CD self-heal on, what happens?',['The new replica count is saved to Git','Argo CD reverts the cluster to what Git says','The pipeline fails','Nothing'],1,'In GitOps, Git is the source of truth; drift is corrected.'],['Which DORA metric measures how quickly service is recovered after an incident?',['Lead time','Deployment frequency','Time to restore service','Change failure rate'],2,'Time to restore (MTTR) measures recovery speed.']]},
+{id:'u6',t:'Serverless & Event-Driven',deck:'https://claude.ai/artifact/JhEPEdLGeVPNuPwyvvyTyX',lede:'Functions that scale to zero and services that talk through events instead of direct calls.',keys:['Scale to zero and cold starts','Concurrency','Publish/subscribe','Durable consumers'],vt:'Publish / subscribe',vd:'One event, many listeners. Take a subscriber offline and see what the broker does.',lt:'Scale-to-zero simulator',ld:'Two hours of traffic against a Knative-style autoscaler.',refs:['Davis, C. (2019). Cloud native patterns. Manning.','Knative documentation: Autoscaling.','NATS documentation: JetStream consumers.'],
+q:[['“Scale to zero” means…',['the function is deleted','no instances run without traffic; the next request pays a cold start','the bill is always zero','it runs on one CPU'],1,'Zero instances when idle; the first request waits for start-up.'],['A durable subscriber is offline when an event is published. Then…',['the event is lost','the producer gets an error','it receives the event when it reconnects','the broker crashes'],2,'Durable consumers resume from where they left off.']]},
+{id:'u7',t:'Observability, Scaling & Reliability',deck:'https://claude.ai/artifact/Gc73nGDyZvLRpTLTPYMdom',lede:'Metrics, logs and traces tell you what is wrong; SLOs and error budgets tell you how much wrong is acceptable; autoscaling keeps you inside them.',keys:['Metrics, logs, traces','Four golden signals','SLIs, SLOs, error budgets','Horizontal Pod Autoscaler'],vt:'Debug one slow request',vd:'Inject a fault and follow it across the trace, the logs and the golden signals.',lt:'Autoscaling and SLO simulator',ld:'One hour of traffic, an HPA, and the error budget it protects.',refs:['Beyer, B., Jones, C., Petoff, J., & Murphy, N. R. (2016). Site reliability engineering. O’Reilly.','Prometheus documentation.','Kubernetes documentation: Horizontal Pod Autoscaling.'],
+q:[['A 99.9% SLO over 30 days allows roughly how much downtime?',['4.3 minutes','43 minutes','7.2 hours','1 day'],1,'0.1% of 43,200 minutes ≈ 43 minutes.'],['4 pods at 90% CPU with an HPA target of 60%. How many pods does the HPA want?',['4','5','6','8'],2,'ceil(4 × 90 / 60) = 6.']]},
+{id:'u8',t:'Security, Cost & Public Cloud',deck:'https://claude.ai/artifact/8Nez3tWf9tqFKVs5LVkPte',lede:'Grant only what is needed, protect personal data, and know what your architecture will cost before the bill arrives.',keys:['Least privilege and RBAC','Secrets handling','Data Privacy Act (RA 10173)','Pricing models and FinOps'],vt:'Least-privilege RBAC',vd:'Build a Role for the CI deployer and test real kubectl requests against it.',lt:'Monthly cost estimator',ld:'Size a deployment and watch the bill — in pesos.',refs:['Burns, B., Beda, J., Hightower, K., & Evenson, L. (2022). Kubernetes: Up and running (3rd ed.). O’Reilly.','Erl, T., & Barceló Monroy, E. (2023). Cloud computing (2nd ed.). Pearson.','Republic Act No. 10173, Data Privacy Act of 2012.'],
+q:[['In IaaS, who patches the guest operating system?',['The provider','You, the customer','Nobody','The hypervisor'],1,'In IaaS you manage the OS and everything above it.'],['Least privilege for a CI deployer means…',['cluster-admin, to avoid failures','only the verbs and resources it needs, in its own namespace','read access to all secrets','a shared admin password'],1,'Grant the minimum; a leaked CI token then does little damage.']]}];
+
+/* ---------- LMS SHELL ---------- */
+const main=$('#main'),side=$('#side');
+const IC={watch:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 5v6l5-3z" fill="currentColor"/></svg>',
+see:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1" y="1.5" width="5" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="10.5" width="5" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 5.5v4.5h8v.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+lab:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.4"/><circle cx="5" cy="4" r="1.8" fill="currentColor"/><circle cx="11" cy="8" r="1.8" fill="currentColor"/><circle cx="7" cy="12" r="1.8" fill="currentColor"/></svg>',
+quiz:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 8.2l2.2 2.2 4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>'};
+const CHK='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2"/></svg>';
+const KINDS=[['watch','Watch it',5],['see','See it',10],['lab','Lab bench',20],['quiz','Check yourself',5]];
+const LS=[];U.forEach((u,i)=>KINDS.forEach(([k,n,m])=>LS.push({id:u.id+'-'+k,u:i,k,n,m,t:k=='watch'?AN[u.id].t:k=='see'?u.vt:k=='lab'?u.lt:'Check yourself',d:k=='watch'?AN[u.id].d:k=='see'?u.vd:k=='lab'?u.ld:'Two questions with explanations. Answer both correctly to complete this lesson.'})));
+let ST={done:{},last:'',notes:{}};try{const s=JSON.parse(localStorage.getItem('cad-lms-v1')||'null');if(s)ST=Object.assign(ST,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('cad-lms-v1',JSON.stringify(ST))}catch(e){}};
+const isDone=id=>!!ST.done[id],uDone=i=>KINDS.filter(([k])=>isDone(U[i].id+'-'+k)).length,allDone=()=>LS.filter(l=>isDone(l.id)).length;
+const nextUp=()=>LS.find(l=>l.id==ST.last&&!isDone(l.id))||LS.find(l=>!isDone(l.id))||LS[0];
+const ringSvg=(f,s=44,w=5,col='var(--gold)',track='rgb(255 255 255/.25)')=>{const r=(s-w)/2,C=2*Math.PI*r;return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${w}"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${s/2} ${s/2})"/></svg>`};
+function topbar(){const f=allDone()/LS.length;$('#tbp').innerHTML=`${ringSvg(f,34,4)}<span><b>${Math.round(f*100)}%</b> complete</span>`}
+function renderSide(cur){const cu=cur?LS.find(l=>l.id==cur):null,f=allDone()/LS.length;
+side.innerHTML=`<div class="sh"><h2>Course content</h2><div class="bar"><i style="width:${f*100}%"></i></div><p class="note">${allDone()} of ${LS.length} lessons complete</p></div>
+<a class="lrow home ${cur?'':'cur'}" href="#"><span class="dn"></span><span>Course overview<small>Start here</small></span></a>
+${U.map((u,i)=>{const d=uDone(i);return `<details class="unit-s" ${(cu&&cu.u==i)?'open':''}><summary><span class="num ${d==4?'full':''}">${d==4?CHK:i+1}</span><span><b>${u.t}</b><small>${d}/4 · ${KINDS.reduce((a,k)=>a+k[2],0)} min</small></span><span class="chev" aria-hidden="true">▾</span></summary>
+${KINDS.map(([k,n,m])=>{const L=LS.find(l=>l.id==u.id+'-'+k);return `<a class="lrow ${L.id==cur?'cur':''}" href="#${L.id}"><span class="dn ${isDone(L.id)?'on':''}">${isDone(L.id)?CHK:''}</span><span>${L.t==n?n:n+': '+L.t}<small>${IC[k]} ${m} min</small></span></a>`}).join('')}</details>`}).join('')}`;
+const c=$('.lrow.cur',side);if(c)c.scrollIntoView({block:'nearest'})}
+function home(){const f=allDone()/LS.length,nx=nextUp(),started=allDone()>0;
+main.innerHTML=`<div class="mw"><section class="hero2"><div><p class="eyebrow">BSIS 3 · College of Information and Communications Technology · WVSU</p><h1>Cloud Applications Development</h1>
+<p class="hl">An interactive companion to the lecture decks. Watch each idea animate, explore it in a live diagram, run it on a lab bench, then check yourself.</p>
+<ul class="facts"><li><b>8</b> units</li><li><b>${LS.length}</b> lessons</li><li><b>~5 h</b> of hands-on work</li><li>Progress saved in this browser</li></ul></div>
+<div class="pcard"><div class="pr">${ringSvg(f,92,9,'var(--orange)','#e6ebf2')}<div><b>${Math.round(f*100)}%</b><span>${allDone()} of ${LS.length} lessons</span></div></div>
+<p class="note" style="margin:12px 0 4px">${started?'Up next':'Start with'}</p><p class="upn">Unit ${nx.u+1} · ${nx.n}: ${nx.t}</p><a class="btn gold big" href="#${nx.id}">${started?'Resume learning':'Start the course'} →</a></div></section>
+<section class="blk"><h2>What you’ll learn</h2><ul class="learn">${['Explain cloud service and deployment models, and why elasticity matters','Compare virtual machines and containers, down to Linux namespaces and cgroups','Design resilient cloud-native services with timeouts, retries and circuit breakers','Run, scale, heal and roll out workloads on Kubernetes','Ship through CI/CD and GitOps, and measure delivery with DORA metrics','Build event-driven and serverless apps, observe them, and keep cost and security in check'].map(x=>`<li>${IC.quiz}<span>${x}</span></li>`).join('')}</ul></section>
+<section class="blk"><h2>Course modules</h2><div class="mods">${U.map((u,i)=>{const d=uDone(i),L=LS.find(l=>l.u==i&&!isDone(l.id))||LS.find(l=>l.u==i);return `<article class="mod"><div class="bn">${i+1}</div><div><h3><a href="#${u.id}-watch">${u.t}</a></h3><p>${u.lede}</p>
+<div class="chips2">${KINDS.map(([k,n])=>`<a href="#${u.id}-${k}" class="${isDone(u.id+'-'+k)?'ok':''}">${IC[k]} ${n}</a>`).join('')}</div><div class="bar sm"><i style="width:${d/4*100}%"></i></div><p class="note">${d} of 4 lessons complete</p></div>
+<a class="btn ${d&&d<4?'pri':''}" href="#${L.id}">${d==4?'Review':d?'Continue':'Start'}</a></article>`}).join('')}</div></section>
+<div class="foot">Built to accompany the CAD lecture decks and laboratory manual. Simulations are teaching models with simplified numbers; prices are illustrative, not quotes.</div></div>`}
+function lesson(L){const u=U[L.u],ix=LS.indexOf(L),pv=LS[ix-1],nx=LS[ix+1],dn=isDone(L.id);ST.last=L.id;save();
+main.innerHTML=`<div class="mw"><nav class="crumb" aria-label="Breadcrumb"><a href="#">Course</a> <span>›</span> <a href="#${u.id}-watch">Unit ${L.u+1}: ${u.t}</a> <span>›</span> ${L.n}</nav>
+<div class="lhead"><span class="kind">${IC[L.k]} ${L.n} · ${L.m} min · lesson ${KINDS.findIndex(k=>k[0]==L.k)+1} of 4</span><h1>${L.t}</h1><p class="ld">${L.d}</p></div>
+<div id="lb" class="${L.k=='see'?'panel':''}"></div>
+<div class="lnav">${pv?`<a class="btn" href="#${pv.id}">← Previous</a>`:'<a class="btn" href="#">← Overview</a>'}<button class="btn ${dn?'done':'pri'}" id="mk">${dn?CHK.replace('#fff','currentColor')+' Completed':nx?'Complete and continue →':'Complete the course'}</button>${nx?`<a class="btn" href="#${nx.id}">Next →</a>`:'<a class="btn" href="#">Overview</a>'}</div>
+<div class="tabs" role="tablist"><button class="tab on" role="tab" data-t="o">Overview</button><button class="tab" role="tab" data-t="r">Resources</button><button class="tab" role="tab" data-t="n">My notes</button></div><div class="tabp" id="tp" role="tabpanel"></div></div>`;
+const lb=$('#lb');try{if(L.k=='watch')AN[u.id].make(lb);else if(L.k=='see')R[u.id].vis(lb);else if(L.k=='lab')R[u.id].lab(lb);else quiz(u,lb,L)}catch(e){lb.textContent='This lesson could not load: '+e.message}
+$('#mk').onclick=()=>{if(isDone(L.id)){delete ST.done[L.id];save();route();return}ST.done[L.id]=1;save();if(nx)location.hash=nx.id;else{location.hash='';route()}};
+const tabs={o:()=>`<p>${u.lede}</p><h3>Key ideas in this unit</h3><ul class="keys">${u.keys.map(k=>`<li>${k}</li>`).join('')}</ul>`,
+r:()=>`<p><a class="btn" href="${u.deck}">Open the Unit ${L.u+1} lecture deck ↗</a></p><h3>References</h3><ul class="refs">${u.refs.map(r=>`<li>${r}</li>`).join('')}</ul>`,
+n:()=>`<label for="nt" class="note">Notes for Unit ${L.u+1} stay in this browser only.</label><textarea id="nt" placeholder="What surprised you? What would you try next?"></textarea>`};
+const show=t=>{$$('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.t==t);b.setAttribute('aria-selected',b.dataset.t==t)});$('#tp').innerHTML=tabs[t]();
+if(t=='n'){const ta=$('#nt');ta.value=ST.notes[u.id]||'';ta.oninput=()=>{ST.notes[u.id]=ta.value;save()}}};
+$$('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));show('o')}
+function quiz(u,el,L){const ok=new Set();
+el.innerHTML=u.q.map((q,k)=>`<div class="q"><p>${k+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-q="${k}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb${k}" aria-live="polite"></div></div>`).join('')+'<p class="qs" id="qs"></p>';
+$$('.opt',el).forEach(b=>b.onclick=()=>{const qi=+b.dataset.q,q=u.q[qi],right=+b.dataset.j==q[2];$$(`.opt[data-q="${qi}"]`,el).forEach(x=>x.classList.remove('right','wrong'));b.classList.add(right?'right':'wrong');
+$('#fb'+qi).innerHTML=right?'<b>Correct.</b> '+q[3]:'<b>Not quite — try again.</b>';right?ok.add(qi):ok.delete(qi);
+if(ok.size==u.q.length&&!isDone(L.id)){ST.done[L.id]=1;save();renderSide(L.id);topbar();$('#mk').className='btn done';$('#mk').innerHTML=CHK.replace('#fff','currentColor')+' Completed';$('#qs').textContent='All correct — lesson complete.'}})}
+function route(){tok++;timers.forEach(clearInterval);timers=[];document.body.classList.remove('nav-open');
+let h=location.hash.slice(1);if(/^u[1-8]$/.test(h))h+='-watch';const L=LS.find(l=>l.id==h);L?lesson(L):home();renderSide(L?L.id:'');topbar();window.scrollTo(0,0)}
+$('#mb').onclick=()=>document.body.classList.toggle('nav-open');$('#scrim').onclick=()=>document.body.classList.remove('nav-open');
+addEventListener('hashchange',route);route();
+
+}
+</script></body></html>
