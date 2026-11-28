@@ -13,7 +13,7 @@ export default {
   // firestore.rules enforces the same restriction on the server.
   allowedDomains: ["wvsu.edu.ph"],
   // true = the course content itself is hidden until the student signs in.
-  requireSignIn: false,
+  requireSignIn: true,
   // Local testing only: talk to `firebase emulators:start` instead of the real project.
   emulators: false
 };

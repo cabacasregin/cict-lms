@@ -58,7 +58,7 @@ async function boot() {
 
 async function onAuth(u) {
   if (u && domains.length && !domains.includes((u.email || '').split('@')[1]?.toLowerCase())) {
-    toast(`Please sign in with your ${domains.map(d => '@' + d).join(' or ')} account.`, true);
+    LMS.authErr = `${esc(u.email)} isn't a ${domains.map(d => '@' + d).join(' or ')} account. Sign in with your school Google account.`;
     await fb.signOut(auth); return;
   }
   LMS.user = null; LMS.role = null; LMS.profile = null;
@@ -76,7 +76,7 @@ async function onAuth(u) {
     wasSignedIn = false;
     CAD.replace({}); // shared lab PCs: wipe the previous student's local copy
   }
-  LMS.ready = true; acct(); CAD.route();
+  LMS.ready = true; acct(); CAD.route(); booted();
 }
 
 // Same person on this browser → the cloud copy wins. A guest who signs in → keep both.
@@ -107,12 +107,26 @@ async function push() {
 }
 function setSync(t) { const e = $('#lms-sync'); if (e) e.textContent = t; }
 
-async function signIn() {
+const AUTH_ERR = {
+  'auth/popup-blocked': 'Your browser blocked the Google sign-in window. Allow pop-ups for this site, then try again.',
+  'auth/unauthorized-domain': 'This web address is not authorized for sign-in yet. Add it under Firebase → Authentication → Settings → Authorized domains.',
+  'auth/network-request-failed': 'Could not reach Google. Check your internet connection and try again.',
+  'auth/operation-not-allowed': 'Google sign-in is not enabled for this project yet (Firebase → Authentication → Sign-in method).'
+};
+async function signIn(btn) {
   const p = new fb.GoogleAuthProvider();
   p.setCustomParameters({ prompt: 'select_account', ...(domains.length === 1 ? { hd: domains[0] } : {}) });
+  LMS.authErr = '';
+  const old = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.textContent = 'Opening Google…'; }
   try { await fb.signInWithPopup(auth, p); }
-  catch (e) { if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') fail(e); }
+  catch (e) {
+    if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+      console.error(e); LMS.authErr = AUTH_ERR[e.code] || esc(e.message || 'Sign-in failed. Please try again.');
+      if ($('.login')) CAD.route(); else toast(LMS.authErr.replace(/<[^>]+>/g, ''), true);
+    }
+  } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = old; } }
 }
+function booted() { document.documentElement.classList.add('booted'); }
 async function signOutNow() { flush(); await fb.signOut(auth); location.hash = ''; }
 LMS.signIn = () => signIn();
 
@@ -120,7 +134,7 @@ LMS.signIn = () => signIn();
 function acct() {
   const el = $('#acct'); if (!el || !configured || !LMS.ready) return;
   const u = LMS.user;
-  if (!u) { el.innerHTML = `<button class="btn gsi" id="lms-in">${G} Sign in</button>`; $('#lms-in').onclick = signIn; return; }
+  if (!u) { el.innerHTML = `<a class="btn gsi" href="#/signin">${G} Sign in</a>`; return; }
   const av = u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc((u.displayName || u.email)[0].toUpperCase())}</span>`;
   el.innerHTML = `<button class="avb" id="lms-av" aria-haspopup="true" aria-expanded="false" aria-label="Account">${av}</button>
   <div class="acm" id="lms-m" hidden><div class="who"><b>${esc(u.displayName || '')}</b><small>${esc(u.email)}</small><small>${LMS.role ? esc(LMS.role[0].toUpperCase() + LMS.role.slice(1)) : 'Student'} · <span id="lms-sync">Saved</span></small></div>
@@ -141,15 +155,16 @@ LMS.sideHtml = (cur, item) => {
 /* ---------- gate and router ---------- */
 LMS.gate = (main, h) => {
   if (!configured || !cfg.requireSignIn) return false;
-  if (!LMS.ready) { page(main, '<p class="note">Checking your sign-in…</p>'); return true; }
+  if (!LMS.ready) { main.innerHTML = ''; return true; } // the splash screen covers this moment
   if (LMS.user) return false;
   signInPage(main, true); return true;
 };
 LMS.route = (h, main) => {
   if (!configured) return page(main, notConfigured());
-  if (!LMS.ready) return page(main, '<p class="note">Checking your sign-in…</p>');
+  if (!LMS.ready) { main.innerHTML = ''; return; }
   if (!LMS.user) return signInPage(main);
   const [a, b, c, d] = h.split('/').filter(Boolean);
+  if (a === 'signin') { location.hash = ''; return; }
   if (a === 'classes') return myClasses(main);
   if (a === 'class' && b) return studentClass(main, b);
   if (a === 'teach' && LMS.role) return !b ? teachHome(main) : c === 'a' && d ? grading(main, b, d) : teachSection(main, b, c || 'roster');
@@ -159,12 +174,34 @@ LMS.route = (h, main) => {
 
 const G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
+const FEAT = [
+  ['<path d="M4 5h16v11H4zM8 20h8M12 16v4"/>', '8 units · 32 lessons', 'From cloud basics to Kubernetes, CI/CD and serverless'],
+  ['<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>', 'Watch, explore, experiment', 'Animations, live diagrams and lab benches for every idea'],
+  ['<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>', 'Your class in one place', 'Announcements, assignments, grades and feedback'],
+  ['<path d="M20 7 9.5 17.5 4 12"/>', 'Progress that follows you', 'Pick up on any lab PC, laptop or phone']
+];
 function signInPage(main, gated) {
-  page(main, `<section class="signin"><span class="mark big">CAD</span><h1>${gated ? 'Sign in to start learning' : 'Sign in to continue'}</h1>
-  <p class="ld">Use your Google account${domains.length ? ` (${domains.map(d => '@' + d).join(', ')})` : ''} to save progress across devices, join your class, and submit assignments.</p>
-  <button class="btn gsi big1" id="lms-in2">${G} Sign in with Google</button>
-  ${gated ? '' : '<p><a href="#">Keep browsing without an account</a></p>'}</section>`);
-  $('#lms-in2').onclick = signIn;
+  document.body.classList.add('auth');
+  const dom = domains.map(d => '@' + d).join(' or ');
+  main.innerHTML = `<div class="login">
+  <section class="login-brand" aria-label="About this course">
+    <div class="lb-top"><span class="mark">CAD</span><span><b>CICT Learning</b><small>West Visayas State University</small></span></div>
+    <div class="lb-mid"><p class="lb-eye">BSIS 3 · College of Information and Communications Technology</p><h1>Cloud Applications Development</h1>
+      <p class="lb-lede">Interactive lessons, hands-on labs and your class, all in one place.</p>
+      <ul class="lb-feats">${FEAT.map(([ic, t, d]) => `<li><span class="lb-ic"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul></div>
+    <p class="lb-foot">© ${new Date().getFullYear()} WVSU College of ICT</p>
+  </section>
+  <section class="login-panel"><div class="login-card">
+    <span class="mark lc-mark">CAD</span>
+    <h2>Sign in</h2>
+    <p class="lc-sub">Welcome! Use your ${dom ? 'WVSU' : ''} Google account to continue.</p>
+    ${LMS.authErr ? `<div class="login-err" role="alert">${LMS.authErr}</div>` : ''}
+    <button class="btn gsi wide" id="lms-in2">${G}<span>Continue with Google</span></button>
+    ${dom ? `<p class="lc-note"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg> Only ${dom} accounts can sign in.</p>` : ''}
+    <div class="lc-help"><b>First time here?</b><span>Students: after signing in, open <i>My classes</i> and enter the join code from your instructor.</span><span>Instructors: ask the admin to add your email as staff.</span></div>
+    ${gated ? '' : '<a class="lc-guest" href="#">Browse the course without signing in</a>'}
+  </div></section></div>`;
+  const b = $('#lms-in2'); b.onclick = () => signIn(b);
 }
 function notConfigured() {
   return `<h1>Accounts are not set up yet</h1><p>This copy of the course runs in local-only mode: progress stays in this browser.</p>
@@ -426,5 +463,5 @@ function adminPage(main) {
 }
 
 /* ---------- start ---------- */
-if (configured) boot().catch(e => { console.error(e); LMS.ready = true; toast('Could not reach Firebase; working offline in this browser.', true); CAD.route(); });
-else acct();
+if (configured) boot().catch(e => { console.error(e); LMS.ready = true; booted(); toast('Could not reach Firebase; working offline in this browser.', true); CAD.route(); });
+else { acct(); booted(); }

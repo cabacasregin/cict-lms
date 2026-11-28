@@ -63,7 +63,7 @@ That's enough for several sections of a few hundred students. If you ever go ove
      ```
 6. **Make yourself admin:** Firestore → *Start collection* `staff` → Document ID = **your Google email in lowercase** → field `role` (string) = `admin`.
    After that, you add other instructors from the app's **Admin** page.
-7. **Optional: restrict to school accounts.** Set `allowedDomains: ["wvsu.edu.ph"]` in `js/firebase-config.js`, and uncomment the domain line in `allowedUser()` in `firestore.rules` so the server enforces it too. Set `requireSignIn: true` if you want the course content to be visible only after signing in.
+7. **Optional: restrict to school accounts.** Set `allowedDomains: ["wvsu.edu.ph"]` in `js/firebase-config.js`, and uncomment the domain line in `allowedUser()` in `firestore.rules` so the server enforces it too. `requireSignIn` is `true` in this repo, so visitors see the login screen first. Set it to `false` to let people browse the course without an account.
 8. **Publish with GitHub Pages:** Settings → Pages → Source: *Deploy from a branch* → `main`, folder `/ (root)`.
 
 If `js/firebase-config.js` still contains `YOUR_API_KEY`, the site runs in local-only mode, the same as before the LMS layer was added.
