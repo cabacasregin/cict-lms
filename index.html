@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CAD Interactive Lab</title>
+<title>CICT Learning Modules</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/lms.css">
@@ -275,9 +275,9 @@ body.nav-open .side{transform:none}body.nav-open .scrim{display:block;position:f
 .booted #splash{opacity:0;visibility:hidden;pointer-events:none}
 </style>
 <link rel="stylesheet" href="css/theme.css"></head><body>
-<div id="splash" role="status" aria-label="Loading"><div class="sp"><span class="mark">CAD</span><b>Cloud Applications Development</b><small>BSIS 3 · WVSU College of ICT</small><span class="sp-bar"><i></i></span></div></div>
+<div id="splash" role="status" aria-label="Loading"><div class="sp"><span class="mark cict">CICT</span><b>CICT Learning Modules</b><small>West Visayas State University · College of ICT</small><span class="sp-bar"><i></i></span></div></div>
 <script>setTimeout(()=>document.documentElement.classList.add('booted'),8000)</script>
-<header class="tb"><button class="mb" id="mb" aria-label="Open menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brandm" href="#"><span class="mark">CAD</span><span>Cloud Applications Development<small>BSIS 3 · WVSU College of ICT · Interactive Lab</small></span></a><div class="tbp" id="tbp"></div><div class="acct" id="acct"></div></header>
+<header class="tb"><button class="mb" id="mb" aria-label="Open menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brandm" href="#modules"><span class="mark cict">CICT</span><span>CICT Learning Modules<small>Module: Cloud Applications Development · BSIS 3</small></span></a><div class="tbp" id="tbp"></div><div class="acct" id="acct"></div></header>
 <div class="shell"><aside class="side" id="side" aria-label="Course content"></aside><main id="main"></main></div><div class="scrim" id="scrim"></div><span id="probe" hidden></span>
 <script>
 {
@@ -900,13 +900,17 @@ classes:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill
 teach:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>',
 admin:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
 clock:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>'};
+NI.grid='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>';
 const navItem=(h,ic,t,on)=>`<a class="pn-i ${on?'on':''}" href="${h}" ${on?'aria-current="page"':''}>${NI[ic]}<span>${t}</span></a>`;
 const uState=i=>{const d=uDone(i);return d==4?'done':d||U[i].id==(LS.find(l=>l.id==ST.last)||{}).id?.slice(0,2)?'cur':'todo'};
 const uMin=KINDS.reduce((a,k)=>a+k[2],0);
 const first=()=>window.LMS&&LMS.user?(LMS.user.displayName||'').split(' ')[0]:'';
 const qStats=()=>{let r=0,t=0;U.forEach(u=>{const f=(ST.quiz||{})[u.id+'-quiz']?.first||{};u.q.forEach((_,i)=>{t++;if(f[i]==1)r++})});return [r,t]};
 function renderSide(cur){const cu=cur?LS.find(l=>l.id==cur):null,f=allDone()/LS.length;
-side.innerHTML=`<nav class="pnav" aria-label="Main">${navItem('#','home','Dashboard',!cur)}${navItem('#path','path','Learning path',cur=='path')}${window.LMS&&LMS.sideHtml?LMS.sideHtml(cur,navItem):''}</nav>
+const cls=window.LMS&&LMS.sideHtml?LMS.sideHtml(cur,navItem):'';
+side.innerHTML=`<nav class="pnav" aria-label="Main">${navItem('#modules','grid','All modules',cur=='modules')}
+<p class="pn-h"><span class="mark mbadge sm">CAD</span><span>Cloud Applications Development</span></p>${navItem('#','home','Module home',!cur)}${navItem('#path','path','Learning path',cur=='path')}
+${cls?`<p class="pn-h">Classes</p>${cls}`:''}</nav>
 <div class="sh"><h2>Course content</h2><div class="bar"><i style="width:${f*100}%"></i></div><p class="note">${allDone()} of ${LS.length} lessons complete</p></div>
 ${U.map((u,i)=>{const d=uDone(i);return `<details class="unit-s" ${(cu&&cu.u==i)?'open':''}><summary><span class="num ${d==4?'full':''}">${d==4?CHK:i+1}</span><span><b>${u.t}</b><small>${d}/4 · ${uMin} min</small></span><span class="chev" aria-hidden="true">▾</span></summary>
 ${KINDS.map(([k,n,m])=>{const L=LS.find(l=>l.id==u.id+'-'+k);return `<a class="lrow ${L.id==cur?'cur':''}" href="#${L.id}"><span class="dn ${isDone(L.id)?'on':''}">${isDone(L.id)?CHK:''}</span><span>${L.t==n?n:n+': '+L.t}<small>${IC[k]} ${m} min</small></span></a>`}).join('')}</details>`}).join('')}`;
@@ -914,7 +918,8 @@ const c=$('.lrow.cur',side);if(c)c.scrollIntoView({block:'nearest'})}
 const stLabel={done:'Completed',cur:'In progress',todo:'Not started'};
 function home(){const f=allDone()/LS.length,nx=nextUp(),started=allDone()>0,nu=U[nx.u],[qr,qt]=qStats(),uf=U.filter((u,i)=>uDone(i)==4).length,left=LS.filter(l=>!isDone(l.id)).reduce((a,l)=>a+l.m,0),nm=first();
 main.innerHTML=`<div class="mw">
-<header class="dhead"><div><p class="eyebrow">BSIS 3 · College of ICT · West Visayas State University</p><h1>${nm?`Welcome back, ${nm.replace(/[<>&"]/g,'')}`:'Cloud Applications Development'}</h1><p class="ld">${nm?'Cloud Applications Development · pick up where you left off.':'Watch each idea animate, explore it in a live diagram, run it on a lab bench, then check yourself.'}</p></div>
+<nav class="crumb" aria-label="Breadcrumb"><a href="#modules">Modules</a> <span>›</span> Cloud Applications Development</nav>
+<header class="dhead"><div><p class="eyebrow"><span class="mark mbadge xs">CAD</span> Module · BSIS 3 · College of ICT</p><h1>${nm?`Welcome back, ${nm.replace(/[<>&"]/g,'')}`:'Cloud Applications Development'}</h1><p class="ld">${nm?'Cloud Applications Development · pick up where you left off.':'Watch each idea animate, explore it in a live diagram, run it on a lab bench, then check yourself.'}</p></div>
 <a class="btn pri lg" href="#${nx.id}">${started?'Resume learning':'Start the course'} →</a></header>
 <section class="stats" aria-label="Your progress">
 <div class="stat"><div class="ring">${ringSvg(f,56,6,'var(--orange)','var(--line)')}<b>${Math.round(f*100)}%</b></div><div><span>Overall progress</span><b>${allDone()} / ${LS.length}</b><small>lessons</small></div></div>
@@ -929,9 +934,19 @@ ${stepper(nx.u,nx.id)}
 <ol class="mini">${U.map((u,i)=>{const s=uState(i);return `<li class="${s}"><a href="#${(LS.find(l=>l.u==i&&!isDone(l.id))||LS.find(l=>l.u==i)).id}"><span class="mn">${s=='done'?CHK:i+1}</span><span><b>${u.t}</b><small>${uDone(i)}/4 lessons · ${stLabel[s]}</small></span></a></li>`}).join('')}</ol></section></div>
 <section class="card"><div class="ch"><h2>What you’ll learn</h2></div><ul class="learn">${['Explain cloud service and deployment models, and why elasticity matters','Compare virtual machines and containers, down to Linux namespaces and cgroups','Design resilient cloud-native services with timeouts, retries and circuit breakers','Run, scale, heal and roll out workloads on Kubernetes','Ship through CI/CD and GitOps, and measure delivery with DORA metrics','Build event-driven and serverless apps, observe them, and keep cost and security in check'].map(x=>`<li>${IC.quiz}<span>${x}</span></li>`).join('')}</ul></section>
 <div class="foot">${synced()?'Progress synced to your account.':'Progress is saved in this browser. Sign in to keep it across devices.'} Simulations are teaching models with simplified numbers; prices are illustrative, not quotes.</div></div>`}
+function modules(){const f=allDone()/LS.length,nx=nextUp(),st=allDone()==LS.length?'done':allDone()?'cur':'todo';
+main.innerHTML=`<div class="mw"><header class="dhead"><div><p class="eyebrow">College of Information and Communications Technology · West Visayas State University</p><h1>CICT Learning Modules</h1>
+<p class="ld">Interactive, self-paced modules for CICT students. Each module turns lecture topics into animations, live diagrams, hands-on lab benches and quick checks, and links to your class for announcements, assignments and grades.</p></div></header>
+<div class="modgrid"><article class="mcard"><div class="mc-top"><span class="mark mbadge lg">CAD</span><span class="pill st-${st}">${stLabel[st]}</span></div>
+<p class="tag2">BSIS 3 · 8 units · ${LS.length} lessons · about ${Math.round(U.length*uMin/60)} hours</p><h2><a href="#">Cloud Applications Development</a></h2>
+<p class="note">Build, ship and run applications in the cloud: service models, virtualization and containers, cloud-native design, Kubernetes, CI/CD and GitOps, serverless and event-driven systems, observability, security and cost.</p>
+<div class="lb-tags"><i>Containers</i><i>Kubernetes</i><i>CI/CD</i><i>Serverless</i><i>Observability</i></div>
+<div class="mc-f"><div class="bar"><i style="width:${f*100}%"></i></div><span class="note">${Math.round(f*100)}% · ${allDone()}/${LS.length}</span></div>
+<div class="row"><a class="btn pri" href="#${allDone()?nx.id:''}">${allDone()?'Resume module':'Open module'} →</a><a class="btn" href="#path">Learning path</a></div></article>
+<article class="mcard soon" aria-label="More modules coming"><span class="mark mbadge lg ghost">+</span><h2>More modules coming</h2><p class="note">New CICT modules will appear here as they are published. Your sign-in, classes and progress carry over to every module.</p></article></div></div>`}
 function stepper(ui,cur){return `<ol class="stepper">${KINDS.map(([k,n,m],j)=>{const id=U[ui].id+'-'+k,d=isDone(id);return `<li class="${d?'done':''} ${id==cur?'cur':''}"><a href="#${id}" ${id==cur?'aria-current="step"':''}><span class="sn">${d?CHK:j+1}</span><span><small>Step ${j+1} · ${m} min</small>${n}</span></a></li>`}).join('')}</ol>`}
 function path(){const f=allDone()/LS.length;
-main.innerHTML=`<div class="mw"><nav class="crumb" aria-label="Breadcrumb"><a href="#">Dashboard</a> <span>›</span> Learning path</nav>
+main.innerHTML=`<div class="mw"><nav class="crumb" aria-label="Breadcrumb"><a href="#modules">Modules</a> <span>›</span> <a href="#">CAD</a> <span>›</span> Learning path</nav>
 <header class="dhead"><div><h1>Learning path</h1><p class="ld">${U.length} units · ${LS.length} lessons · about ${Math.round(U.length*uMin/60)} hours. Each unit moves from watching an idea to testing yourself on it.</p></div>
 <div class="pathp"><div class="ring">${ringSvg(f,64,7,'var(--orange)','var(--line)')}<b>${Math.round(f*100)}%</b></div><span class="note">${allDone()} of ${LS.length}<br>lessons done</span></div></header>
 <ol class="lp">${U.map((u,i)=>{const s=uState(i),d=uDone(i),L=LS.find(l=>l.u==i&&!isDone(l.id))||LS.find(l=>l.u==i);
@@ -941,7 +956,7 @@ return `<li class="lp-u ${s}"><span class="lp-n" aria-hidden="true">${s=='done'?
 ${stepper(i,s=='cur'?L.id:'')}
 <div class="lp-f"><div class="bar"><i style="width:${d/4*100}%"></i></div><span class="note">${d}/4</span><a class="btn ${s=='cur'?'pri':''}" href="#${L.id}">${s=='done'?'Review':d?'Continue':'Start'}</a></div></article></li>`}).join('')}</ol></div>`}
 function lesson(L){const u=U[L.u],ix=LS.indexOf(L),pv=LS[ix-1],nx=LS[ix+1],dn=isDone(L.id);ST.last=L.id;save();
-main.innerHTML=`<div class="mw"><nav class="crumb" aria-label="Breadcrumb"><a href="#">Dashboard</a> <span>›</span> <a href="#path">Learning path</a> <span>›</span> <a href="#${u.id}-watch">Unit ${L.u+1}: ${u.t}</a> <span>›</span> ${L.n}</nav>
+main.innerHTML=`<div class="mw"><nav class="crumb" aria-label="Breadcrumb"><a href="#modules">Modules</a> <span>›</span> <a href="#">CAD</a> <span>›</span> <a href="#path">Learning path</a> <span>›</span> <a href="#${u.id}-watch">Unit ${L.u+1}: ${u.t}</a> <span>›</span> ${L.n}</nav>
 ${stepper(L.u,L.id)}
 <div class="lhead"><span class="kind">${IC[L.k]} ${L.n} · ${L.m} min · lesson ${KINDS.findIndex(k=>k[0]==L.k)+1} of 4</span><h1>${L.t}</h1><p class="ld">${L.d}</p></div>
 <div id="lb" class="${L.k=='see'?'panel':''}"></div>
@@ -966,6 +981,7 @@ let h=location.hash.slice(1);
 if(window.LMS&&LMS.gate&&LMS.gate(main,h)){renderSide('/');topbar();return}
 if(h.startsWith('/')&&window.LMS){LMS.route(h,main);renderSide(h);topbar();window.scrollTo(0,0);return}
 if(h=='path'){path();renderSide('path');topbar();window.scrollTo(0,0);return}
+if(h=='modules'){modules();renderSide('modules');topbar();window.scrollTo(0,0);return}
 if(/^u[1-8]$/.test(h))h+='-watch';const L=LS.find(l=>l.id==h);L?lesson(L):home();renderSide(L?L.id:'');topbar();window.scrollTo(0,0)}
 $('#mb').onclick=()=>document.body.classList.toggle('nav-open');$('#scrim').onclick=()=>document.body.classList.remove('nav-open');
 window.CAD={U,LS,KINDS,route,ST:()=>ST,replace(n){ST.done=n.done||{};ST.notes=n.notes||{};ST.last=n.last||'';ST.quiz=n.quiz||{};ST.owner=n.owner||'';save(true)}};

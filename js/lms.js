@@ -21,7 +21,7 @@ function toast(msg, bad) {
   t.textContent = msg; t.className = 'lms-toast on' + (bad ? ' bad' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = 'lms-toast', 3800);
 }
 const fail = e => { console.error(e); toast(e?.code === 'permission-denied' ? 'You do not have permission to do that.' : (e?.message || 'Something went wrong.'), true); };
-const crumb = (...parts) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#">Dashboard</a>${parts.map(([t, h]) => ` <span>›</span> ${h ? `<a href="${h}">${esc(t)}</a>` : esc(t)}`).join('')}</nav>`;
+const crumb = (...parts) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#modules">Modules</a>${parts.map(([t, h]) => ` <span>›</span> ${h ? `<a href="${h}">${esc(t)}</a>` : esc(t)}`).join('')}</nav>`;
 const page = (main, html) => { main.innerHTML = `<div class="mw lms">${html}</div>`; };
 const busy = async (btn, fn) => { const o = btn.innerHTML; btn.disabled = true; btn.textContent = 'Working…'; try { await fn(); } catch (e) { fail(e); } finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = o; } } };
 // Async render guarded against stale results when the user navigates mid-load.
@@ -175,31 +175,35 @@ LMS.route = (h, main) => {
 const G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
 const FEAT = [
-  ['<path d="M4 5h16v11H4zM8 20h8M12 16v4"/>', '8 units · 32 lessons', 'From cloud basics to Kubernetes, CI/CD and serverless'],
-  ['<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>', 'Watch, explore, experiment', 'Animations, live diagrams and lab benches for every idea'],
-  ['<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>', 'Your class in one place', 'Announcements, assignments, grades and feedback'],
-  ['<path d="M20 7 9.5 17.5 4 12"/>', 'Progress that follows you', 'Pick up on any lab PC, laptop or phone']
+  ['<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>', 'Learn by doing', 'Animations, live diagrams and lab benches for every concept'],
+  ['<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>', 'Your classes in one place', 'Announcements, assignments, grades and feedback'],
+  ['<path d="M20 7 9.5 17.5 4 12"/>', 'Progress that follows you', 'Continue on any lab PC, laptop or phone']
 ];
+const ico = (d, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 function signInPage(main, gated) {
   document.body.classList.add('auth');
   const dom = domains.map(d => '@' + d).join(' or ');
   main.innerHTML = `<div class="login">
-  <section class="login-brand" aria-label="About this course">
-    <div class="lb-top"><span class="mark">CAD</span><span><b>CICT Learning</b><small>West Visayas State University</small></span></div>
-    <div class="lb-mid"><p class="lb-eye">BSIS 3 · College of Information and Communications Technology</p><h1>Cloud Applications Development</h1>
-      <p class="lb-lede">Interactive lessons, hands-on labs and your class, all in one place.</p>
-      <ul class="lb-feats">${FEAT.map(([ic, t, d]) => `<li><span class="lb-ic"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul></div>
+  <section class="login-brand" aria-label="About CICT Learning Modules">
+    <div class="lb-top"><span class="mark cict">CICT</span><span><b>CICT Learning Modules</b><small>West Visayas State University</small></span></div>
+    <div class="lb-mid"><p class="lb-eye">College of Information and Communications Technology</p><h1>CICT Learning Modules</h1>
+      <p class="lb-lede">Interactive, self-paced modules for CICT students. Watch each concept come alive, experiment on hands-on lab benches, check your understanding, and keep up with your classes, all in one place.</p>
+      <ul class="lb-feats">${FEAT.map(([ic, t, d]) => `<li><span class="lb-ic">${ico(ic)}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
+      <p class="lb-sec">Available modules</p>
+      <div class="lb-mod"><span class="mark mbadge">CAD</span><span><b>Cloud Applications Development</b><small>BSIS 3 · 8 units · 32 lessons · about 5 hours</small>
+        <span class="lb-tags"><i>Containers</i><i>Kubernetes</i><i>CI/CD</i><i>Serverless</i></span></span></div>
+      <p class="lb-more">More CICT modules will be added here.</p></div>
     <p class="lb-foot">© ${new Date().getFullYear()} WVSU College of ICT</p>
   </section>
   <section class="login-panel"><div class="login-card">
-    <span class="mark lc-mark">CAD</span>
+    <span class="mark cict lc-mark">CICT</span>
     <h2>Sign in</h2>
-    <p class="lc-sub">Welcome! Use your ${dom ? 'WVSU' : ''} Google account to continue.</p>
+    <p class="lc-sub">Welcome to CICT Learning Modules. Use your ${dom ? 'WVSU ' : ''}Google account to open your modules, classes and grades.</p>
     ${LMS.authErr ? `<div class="login-err" role="alert">${LMS.authErr}</div>` : ''}
     <button class="btn gsi wide" id="lms-in2">${G}<span>Continue with Google</span></button>
     ${dom ? `<p class="lc-note"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg> Only ${dom} accounts can sign in.</p>` : ''}
-    <div class="lc-help"><b>First time here?</b><span>Students: after signing in, open <i>My classes</i> and enter the join code from your instructor.</span><span>Instructors: ask the admin to add your email as staff.</span></div>
-    ${gated ? '' : '<a class="lc-guest" href="#">Browse the course without signing in</a>'}
+    <div class="lc-help"><b>First time here?</b><span>Students: sign in, open <i>My classes</i>, and enter the join code from your instructor.</span><span>Instructors: ask the admin to add your email as staff.</span></div>
+    ${gated ? '' : '<a class="lc-guest" href="#">Browse the modules without signing in</a>'}
   </div></section></div>`;
   const b = $('#lms-in2'); b.onclick = () => signIn(b);
 }
