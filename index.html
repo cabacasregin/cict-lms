@@ -274,10 +274,12 @@ body.nav-open .side{transform:none}body.nav-open .scrim{display:block;position:f
 @keyframes sp-load{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@keyframes sp-pop{from{transform:scale(.7);opacity:0}}
 .booted #splash{opacity:0;visibility:hidden;pointer-events:none}
 </style>
-<link rel="stylesheet" href="css/theme.css"></head><body>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/author.css"></head><body>
 <div id="splash" role="status" aria-label="Loading"><div class="sp"><span class="mark cict">CICT</span><b>CICT Learning Modules</b><small>West Visayas State University · College of ICT</small><span class="sp-bar"><i></i></span></div></div>
 <script>setTimeout(()=>document.documentElement.classList.add('booted'),8000)</script>
-<header class="tb"><button class="mb" id="mb" aria-label="Open menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brandm" href="#modules"><span class="mark cict">CICT</span><span>CICT Learning Modules<small>Module: Cloud Applications Development · BSIS 3</small></span></a><div class="tbp" id="tbp"></div><div class="acct" id="acct"></div></header>
+<header class="tb"><button class="mb" id="mb" aria-label="Open menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brandm" href="#modules"><span class="mark cict">CICT</span><span>CICT Learning Modules<small>West Visayas State University · College of ICT</small></span></a><div class="tbp" id="tbp"></div><div class="acct" id="acct"></div></header>
+<div id="viewbar" class="viewbar" hidden></div>
 <div class="shell"><aside class="side" id="side" aria-label="Course content"></aside><main id="main"></main></div><div class="scrim" id="scrim"></div><span id="probe" hidden></span>
 <script>
 {
@@ -893,29 +895,36 @@ const synced=()=>!!(window.LMS&&LMS.user);
 const isDone=id=>!!ST.done[id],uDone=i=>KINDS.filter(([k])=>isDone(U[i].id+'-'+k)).length,allDone=()=>LS.filter(l=>isDone(l.id)).length;
 const nextUp=()=>LS.find(l=>l.id==ST.last&&!isDone(l.id))||LS.find(l=>!isDone(l.id))||LS[0];
 const ringSvg=(f,s=44,w=5,col='var(--gold)',track='rgb(255 255 255/.25)')=>{const r=(s-w)/2,C=2*Math.PI*r;return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${w}"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${s/2} ${s/2})"/></svg>`};
-function topbar(){const f=allDone()/LS.length;$('#tbp').innerHTML=`${ringSvg(f,34,4)}<span><b>${Math.round(f*100)}%</b> complete</span>`}
+function topbar(){if(window.LMS&&LMS.user&&LMS.mode()=='instructor'){$('#tbp').innerHTML='<span class="rolebadge">Instructor view</span>';return}const f=allDone()/LS.length;$('#tbp').innerHTML=`${ringSvg(f,34,4)}<span><b>${Math.round(f*100)}%</b> complete</span>`}
 const NI={home:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
 path:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/></svg>',
 classes:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>',
 teach:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>',
 admin:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
 clock:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>'};
+NI.spark='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>';
+NI.eye='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 NI.grid='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>';
 const navItem=(h,ic,t,on)=>`<a class="pn-i ${on?'on':''}" href="${h}" ${on?'aria-current="page"':''}>${NI[ic]}<span>${t}</span></a>`;
 const uState=i=>{const d=uDone(i);return d==4?'done':d||U[i].id==(LS.find(l=>l.id==ST.last)||{}).id?.slice(0,2)?'cur':'todo'};
 const uMin=KINDS.reduce((a,k)=>a+k[2],0);
 const first=()=>window.LMS&&LMS.user?(LMS.user.displayName||'').split(' ')[0]:'';
 const qStats=()=>{let r=0,t=0;U.forEach(u=>{const f=(ST.quiz||{})[u.id+'-quiz']?.first||{};u.q.forEach((_,i)=>{t++;if(f[i]==1)r++})});return [r,t]};
-function renderSide(cur){const cu=cur?LS.find(l=>l.id==cur):null,f=allDone()/LS.length;
-const cls=window.LMS&&LMS.sideHtml?LMS.sideHtml(cur,navItem):'';
-side.innerHTML=`<nav class="pnav" aria-label="Main">${navItem('#modules','grid','All modules',cur=='modules')}
-<p class="pn-h"><span class="mark mbadge sm">CAD</span><span>Cloud Applications Development</span></p>${navItem('#','home','Module home',!cur)}${navItem('#path','path','Learning path',cur=='path')}
-${cls?`<p class="pn-h">Classes</p>${cls}`:''}</nav>
+function renderSide(cur){cur=cur||'cad';const cu=LS.find(l=>l.id==cur),f=allDone()/LS.length,signed=!!(window.LMS&&LMS.user),inst=signed&&LMS.mode()=='instructor',onCad=cur=='cad'||cur=='path'||!!cu;
+let nav;
+if(inst)nav=LMS.instNav(cur,navItem);
+else nav=`${signed?navItem('#','home','Dashboard',cur=='/dashboard'):''}${navItem('#modules','grid','All modules',cur=='modules'||cur=='/modules'||/^\/m(\/|$)/.test(cur))}${signed?LMS.sideHtml(cur,navItem):''}`;
+if(onCad)nav+=`<p class="pn-h"><span class="mark mbadge sm">CAD</span><span>Cloud Applications Development</span></p>${navItem('#cad','home','Module home',cur=='cad')}${navItem('#path','path','Learning path',cur=='path')}`;
+side.innerHTML=`<nav class="pnav" aria-label="Main">${nav}</nav>`+(!onCad?'':`
 <div class="sh"><h2>Course content</h2><div class="bar"><i style="width:${f*100}%"></i></div><p class="note">${allDone()} of ${LS.length} lessons complete</p></div>
 ${U.map((u,i)=>{const d=uDone(i);return `<details class="unit-s" ${(cu&&cu.u==i)?'open':''}><summary><span class="num ${d==4?'full':''}">${d==4?CHK:i+1}</span><span><b>${u.t}</b><small>${d}/4 · ${uMin} min</small></span><span class="chev" aria-hidden="true">▾</span></summary>
-${KINDS.map(([k,n,m])=>{const L=LS.find(l=>l.id==u.id+'-'+k);return `<a class="lrow ${L.id==cur?'cur':''}" href="#${L.id}"><span class="dn ${isDone(L.id)?'on':''}">${isDone(L.id)?CHK:''}</span><span>${L.t==n?n:n+': '+L.t}<small>${IC[k]} ${m} min</small></span></a>`}).join('')}</details>`}).join('')}`;
+${KINDS.map(([k,n,m])=>{const L=LS.find(l=>l.id==u.id+'-'+k);return `<a class="lrow ${L.id==cur?'cur':''}" href="#${L.id}"><span class="dn ${isDone(L.id)?'on':''}">${isDone(L.id)?CHK:''}</span><span>${L.t==n?n:n+': '+L.t}<small>${IC[k]} ${m} min</small></span></a>`}).join('')}</details>`}).join('')}`);
 const c=$('.lrow.cur',side);if(c)c.scrollIntoView({block:'nearest'})}
 const stLabel={done:'Completed',cur:'In progress',todo:'Not started'};
+function contCard(nx){const nu=U[nx.u];return `<section class="card cont"><div class="ch"><h2>Continue learning</h2><span class="pill">Unit ${nx.u+1} of ${U.length}</span></div>
+<div class="contb"><div class="bn">${nx.u+1}</div><div><h3>${nu.t}</h3><p class="note">${nu.lede}</p></div></div>
+${stepper(nx.u,nx.id)}
+<div class="contf"><div class="bar"><i style="width:${uDone(nx.u)/4*100}%"></i></div><span class="note">${uDone(nx.u)} of 4 done</span><a class="btn pri" href="#${nx.id}">${nx.n}: ${nx.t} →</a></div></section>`}
 function home(){const f=allDone()/LS.length,nx=nextUp(),started=allDone()>0,nu=U[nx.u],[qr,qt]=qStats(),uf=U.filter((u,i)=>uDone(i)==4).length,left=LS.filter(l=>!isDone(l.id)).reduce((a,l)=>a+l.m,0),nm=first();
 main.innerHTML=`<div class="mw">
 <nav class="crumb" aria-label="Breadcrumb"><a href="#modules">Modules</a> <span>›</span> Cloud Applications Development</nav>
@@ -926,27 +935,23 @@ main.innerHTML=`<div class="mw">
 <div class="stat"><span class="si b">${NI.path}</span><div><span>Units finished</span><b>${uf} / ${U.length}</b><small>units</small></div></div>
 <div class="stat"><span class="si g">${IC.quiz}</span><div><span>Quiz, first try</span><b>${qr} / ${qt}</b><small>correct</small></div></div>
 <div class="stat"><span class="si o">${NI.clock}</span><div><span>Time left</span><b>${left>=60?Math.floor(left/60)+'h '+(left%60)+'m':left+'m'}</b><small>estimated</small></div></div></section>
-<div class="dgrid"><section class="card cont"><div class="ch"><h2>Continue learning</h2><span class="pill">Unit ${nx.u+1} of ${U.length}</span></div>
-<div class="contb"><div class="bn">${nx.u+1}</div><div><h3>${nu.t}</h3><p class="note">${nu.lede}</p></div></div>
-${stepper(nx.u,nx.id)}
-<div class="contf"><div class="bar"><i style="width:${uDone(nx.u)/4*100}%"></i></div><span class="note">${uDone(nx.u)} of 4 done</span><a class="btn pri" href="#${nx.id}">${nx.n}: ${nx.t} →</a></div></section>
+<div class="dgrid">${contCard(nx)}
 <section class="card"><div class="ch"><h2>Learning path</h2><a class="lnk" href="#path">View all</a></div>
 <ol class="mini">${U.map((u,i)=>{const s=uState(i);return `<li class="${s}"><a href="#${(LS.find(l=>l.u==i&&!isDone(l.id))||LS.find(l=>l.u==i)).id}"><span class="mn">${s=='done'?CHK:i+1}</span><span><b>${u.t}</b><small>${uDone(i)}/4 lessons · ${stLabel[s]}</small></span></a></li>`}).join('')}</ol></section></div>
 <section class="card"><div class="ch"><h2>What you’ll learn</h2></div><ul class="learn">${['Explain cloud service and deployment models, and why elasticity matters','Compare virtual machines and containers, down to Linux namespaces and cgroups','Design resilient cloud-native services with timeouts, retries and circuit breakers','Run, scale, heal and roll out workloads on Kubernetes','Ship through CI/CD and GitOps, and measure delivery with DORA metrics','Build event-driven and serverless apps, observe them, and keep cost and security in check'].map(x=>`<li>${IC.quiz}<span>${x}</span></li>`).join('')}</ul></section>
 <div class="foot">${synced()?'Progress synced to your account.':'Progress is saved in this browser. Sign in to keep it across devices.'} Simulations are teaching models with simplified numbers; prices are illustrative, not quotes.</div></div>`}
-function modules(){const f=allDone()/LS.length,nx=nextUp(),st=allDone()==LS.length?'done':allDone()?'cur':'todo';
-main.innerHTML=`<div class="mw"><header class="dhead"><div><p class="eyebrow">College of Information and Communications Technology · West Visayas State University</p><h1>CICT Learning Modules</h1>
-<p class="ld">Interactive, self-paced modules for CICT students. Each module turns lecture topics into animations, live diagrams, hands-on lab benches and quick checks, and links to your class for announcements, assignments and grades.</p></div></header>
-<div class="modgrid"><article class="mcard"><div class="mc-top"><span class="mark mbadge lg">CAD</span><span class="pill st-${st}">${stLabel[st]}</span></div>
-<p class="tag2">BSIS 3 · 8 units · ${LS.length} lessons · about ${Math.round(U.length*uMin/60)} hours</p><h2><a href="#">Cloud Applications Development</a></h2>
+function cadCard(){const f=allDone()/LS.length,nx=nextUp(),st=allDone()==LS.length?'done':allDone()?'cur':'todo';return `<article class="mcard"><div class="mc-top"><span class="mark mbadge lg">CAD</span><span class="pill st-${st}">${stLabel[st]}</span></div>
+<p class="tag2">BSIS 3 · 8 units · ${LS.length} lessons · about ${Math.round(U.length*uMin/60)} hours</p><h2><a href="#cad">Cloud Applications Development</a></h2>
 <p class="note">Build, ship and run applications in the cloud: service models, virtualization and containers, cloud-native design, Kubernetes, CI/CD and GitOps, serverless and event-driven systems, observability, security and cost.</p>
 <div class="lb-tags"><i>Containers</i><i>Kubernetes</i><i>CI/CD</i><i>Serverless</i><i>Observability</i></div>
 <div class="mc-f"><div class="bar"><i style="width:${f*100}%"></i></div><span class="note">${Math.round(f*100)}% · ${allDone()}/${LS.length}</span></div>
-<div class="row"><a class="btn pri" href="#${allDone()?nx.id:''}">${allDone()?'Resume module':'Open module'} →</a><a class="btn" href="#path">Learning path</a></div></article>
-<article class="mcard soon" aria-label="More modules coming"><span class="mark mbadge lg ghost">+</span><h2>More modules coming</h2><p class="note">New CICT modules will appear here as they are published. Your sign-in, classes and progress carry over to every module.</p></article></div></div>`}
+<div class="row"><a class="btn pri" href="#${allDone()?nx.id:'cad'}">${allDone()?'Resume module':'Open module'} →</a><a class="btn" href="#path">Learning path</a></div></article>`}
+function modules(){main.innerHTML=`<div class="mw"><header class="dhead"><div><p class="eyebrow">College of Information and Communications Technology · West Visayas State University</p><h1>CICT Learning Modules</h1>
+<p class="ld">Interactive, self-paced modules for CICT students. Each module turns lecture topics into animations, live diagrams, hands-on lab benches and quick checks, and links to your class for announcements, assignments and grades.</p></div></header>
+<div class="modgrid">${cadCard()}<article class="mcard soon" aria-label="More modules coming"><span class="mark mbadge lg ghost">+</span><h2>More modules coming</h2><p class="note">New CICT modules will appear here as they are published. Your sign-in, classes and progress carry over to every module.</p></article></div></div>`}
 function stepper(ui,cur){return `<ol class="stepper">${KINDS.map(([k,n,m],j)=>{const id=U[ui].id+'-'+k,d=isDone(id);return `<li class="${d?'done':''} ${id==cur?'cur':''}"><a href="#${id}" ${id==cur?'aria-current="step"':''}><span class="sn">${d?CHK:j+1}</span><span><small>Step ${j+1} · ${m} min</small>${n}</span></a></li>`}).join('')}</ol>`}
 function path(){const f=allDone()/LS.length;
-main.innerHTML=`<div class="mw"><nav class="crumb" aria-label="Breadcrumb"><a href="#modules">Modules</a> <span>›</span> <a href="#">CAD</a> <span>›</span> Learning path</nav>
+main.innerHTML=`<div class="mw"><nav class="crumb" aria-label="Breadcrumb"><a href="#modules">Modules</a> <span>›</span> <a href="#cad">CAD</a> <span>›</span> Learning path</nav>
 <header class="dhead"><div><h1>Learning path</h1><p class="ld">${U.length} units · ${LS.length} lessons · about ${Math.round(U.length*uMin/60)} hours. Each unit moves from watching an idea to testing yourself on it.</p></div>
 <div class="pathp"><div class="ring">${ringSvg(f,64,7,'var(--orange)','var(--line)')}<b>${Math.round(f*100)}%</b></div><span class="note">${allDone()} of ${LS.length}<br>lessons done</span></div></header>
 <ol class="lp">${U.map((u,i)=>{const s=uState(i),d=uDone(i),L=LS.find(l=>l.u==i&&!isDone(l.id))||LS.find(l=>l.u==i);
@@ -956,14 +961,14 @@ return `<li class="lp-u ${s}"><span class="lp-n" aria-hidden="true">${s=='done'?
 ${stepper(i,s=='cur'?L.id:'')}
 <div class="lp-f"><div class="bar"><i style="width:${d/4*100}%"></i></div><span class="note">${d}/4</span><a class="btn ${s=='cur'?'pri':''}" href="#${L.id}">${s=='done'?'Review':d?'Continue':'Start'}</a></div></article></li>`}).join('')}</ol></div>`}
 function lesson(L){const u=U[L.u],ix=LS.indexOf(L),pv=LS[ix-1],nx=LS[ix+1],dn=isDone(L.id);ST.last=L.id;save();
-main.innerHTML=`<div class="mw"><nav class="crumb" aria-label="Breadcrumb"><a href="#modules">Modules</a> <span>›</span> <a href="#">CAD</a> <span>›</span> <a href="#path">Learning path</a> <span>›</span> <a href="#${u.id}-watch">Unit ${L.u+1}: ${u.t}</a> <span>›</span> ${L.n}</nav>
+main.innerHTML=`<div class="mw"><nav class="crumb" aria-label="Breadcrumb"><a href="#modules">Modules</a> <span>›</span> <a href="#cad">CAD</a> <span>›</span> <a href="#path">Learning path</a> <span>›</span> <a href="#${u.id}-watch">Unit ${L.u+1}: ${u.t}</a> <span>›</span> ${L.n}</nav>
 ${stepper(L.u,L.id)}
 <div class="lhead"><span class="kind">${IC[L.k]} ${L.n} · ${L.m} min · lesson ${KINDS.findIndex(k=>k[0]==L.k)+1} of 4</span><h1>${L.t}</h1><p class="ld">${L.d}</p></div>
 <div id="lb" class="${L.k=='see'?'panel':''}"></div>
-<div class="lnav">${pv?`<a class="btn" href="#${pv.id}">← Previous</a>`:'<a class="btn" href="#">← Overview</a>'}<button class="btn ${dn?'done':'pri'}" id="mk">${dn?CHK.replace('#fff','currentColor')+' Completed':nx?'Complete and continue →':'Complete the course'}</button>${nx?`<a class="btn" href="#${nx.id}">Next →</a>`:'<a class="btn" href="#">Overview</a>'}</div>
+<div class="lnav">${pv?`<a class="btn" href="#${pv.id}">← Previous</a>`:'<a class="btn" href="#cad">← Overview</a>'}<button class="btn ${dn?'done':'pri'}" id="mk">${dn?CHK.replace('#fff','currentColor')+' Completed':nx?'Complete and continue →':'Complete the course'}</button>${nx?`<a class="btn" href="#${nx.id}">Next →</a>`:'<a class="btn" href="#cad">Overview</a>'}</div>
 <div class="tabs" role="tablist"><button class="tab on" role="tab" data-t="o">Overview</button><button class="tab" role="tab" data-t="r">Resources</button><button class="tab" role="tab" data-t="n">My notes</button></div><div class="tabp" id="tp" role="tabpanel"></div></div>`;
 const lb=$('#lb');try{if(L.k=='watch')AN[u.id].make(lb);else if(L.k=='see')R[u.id].vis(lb);else if(L.k=='lab')R[u.id].lab(lb);else quiz(u,lb,L)}catch(e){lb.textContent='This lesson could not load: '+e.message}
-$('#mk').onclick=()=>{if(isDone(L.id)){delete ST.done[L.id];save();route();return}ST.done[L.id]=1;save();if(nx)location.hash=nx.id;else{location.hash='';route()}};
+$('#mk').onclick=()=>{if(isDone(L.id)){delete ST.done[L.id];save();route();return}ST.done[L.id]=1;save();if(nx)location.hash=nx.id;else{location.hash='cad';route()}};
 const tabs={o:()=>`<p>${u.lede}</p><h3>Key ideas in this unit</h3><ul class="keys">${u.keys.map(k=>`<li>${k}</li>`).join('')}</ul>`,
 r:()=>`<p><a class="btn" href="${u.deck}">Open the Unit ${L.u+1} lecture deck ↗</a></p><h3>References</h3><ul class="refs">${u.refs.map(r=>`<li>${r}</li>`).join('')}</ul>`,
 n:()=>`<label for="nt" class="note">Notes for Unit ${L.u+1} ${synced()?'sync to your account.':'stay in this browser only. Sign in to keep them across devices.'}</label><textarea id="nt" placeholder="What surprised you? What would you try next?"></textarea>`};
@@ -979,12 +984,14 @@ if(ok.size==u.q.length&&!isDone(L.id)){ST.done[L.id]=1;save();renderSide(L.id);t
 function route(){tok++;timers.forEach(clearInterval);timers=[];document.body.classList.remove('nav-open','auth');
 let h=location.hash.slice(1);
 if(window.LMS&&LMS.gate&&LMS.gate(main,h)){renderSide('/');topbar();return}
+if(window.LMS&&LMS.user&&(h==''||h=='modules'))h=h==''?'/dashboard':'/modules';
 if(h.startsWith('/')&&window.LMS){LMS.route(h,main);renderSide(h);topbar();window.scrollTo(0,0);return}
+if(h=='cad')h='';
 if(h=='path'){path();renderSide('path');topbar();window.scrollTo(0,0);return}
 if(h=='modules'){modules();renderSide('modules');topbar();window.scrollTo(0,0);return}
-if(/^u[1-8]$/.test(h))h+='-watch';const L=LS.find(l=>l.id==h);L?lesson(L):home();renderSide(L?L.id:'');topbar();window.scrollTo(0,0)}
+if(/^u[1-8]$/.test(h))h+='-watch';const L=LS.find(l=>l.id==h);L?lesson(L):home();renderSide(L?L.id:'cad');topbar();window.scrollTo(0,0)}
 $('#mb').onclick=()=>document.body.classList.toggle('nav-open');$('#scrim').onclick=()=>document.body.classList.remove('nav-open');
-window.CAD={U,LS,KINDS,route,ST:()=>ST,replace(n){ST.done=n.done||{};ST.notes=n.notes||{};ST.last=n.last||'';ST.quiz=n.quiz||{};ST.owner=n.owner||'';save(true)}};
+window.CAD={U,LS,KINDS,route,ST:()=>ST,isDone,allDone,nextUp,cadCard,contCard,ringSvg,qStats,NI,IC,CHK,stLabel,done:k=>!!ST.done[k],toggle(k){if(ST.done[k])delete ST.done[k];else ST.done[k]=1;save()},replace(n){ST.done=n.done||{};ST.notes=n.notes||{};ST.last=n.last||'';ST.quiz=n.quiz||{};ST.owner=n.owner||'';save(true)}};
 addEventListener('hashchange',route);route();
 
 }

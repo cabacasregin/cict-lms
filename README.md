@@ -9,9 +9,22 @@ It is still a static site with **no build step**. It runs on **GitHub Pages + Fi
 | Who | What they can do |
 |---|---|
 | Anyone | Take the course: 8 units × 4 lessons (animation, interactive diagram, lab bench, quiz). Without signing in, progress stays in the browser. |
-| Student (any signed-in Google account) | Progress, notes and quiz first tries sync to their account. Join a class with a code, read announcements, submit assignments (a link and/or text), see grades and feedback. |
-| Instructor | Create sections (each gets a join code), post announcements and assignments, grade submissions with feedback, return work for resubmission, see a roster with per-unit progress and quiz scores, and download the gradebook as CSV. |
+| Student (any signed-in school account) | A student dashboard (progress, to-do list, classes, modules). Progress, notes and quiz first tries sync to their account. Join a class with a code, read announcements, submit assignments (a link and/or text), see grades and feedback, and open published modules. |
+| Instructor | A separate instructor workspace and dashboard. Add classes (each gets a join code), post announcements and assignments, grade with feedback, see a roster and download the gradebook as CSV. Build modules from units and materials, attach modules to classes, and create interactive content in the AI content studio. A **Preview as student** switch shows exactly what students see. |
 | Admin | Everything instructors can do on every section, plus add or remove staff. |
+
+## Instructor workspace
+
+Instructors (and admins) land on their own dashboard; students never see these screens.
+
+- **Dashboard:** classes with student counts and join codes, a "Needs grading" list, your modules, and quick actions (Add class, New module, Create interactive content).
+- **Student view:** avatar menu or sidebar → *Preview as student*. A yellow banner shows while previewing; *Back to instructor view* returns.
+- **Modules** (`#modules`): a module has **units**, and a unit has **materials**: readings (simple formatting), links, videos (YouTube and Google Drive play inline) and interactive content. Modules are drafts until you press **Publish**; published modules are visible to every signed-in school account. Attach modules (and the built-in CAD course) to a class under *Class → Settings → Modules for this class*.
+- **Content studio** (`#/studio/new`): describe an activity (topic, interaction type, level, extra requirements). **Generate with AI** drafts a self-contained interactive HTML page; **Refine** changes it ("add a reset button"); edit the code by hand; preview live; **Save to module**.
+  - *Bring your own key:* the browser calls the Anthropic API directly with the instructor's own API key. The key is kept in that browser only (session storage, or local storage if "Remember" is ticked), is sent only to `api.anthropic.com`, and is never written to Firestore. Usage is billed to that key, so use one with a spending limit.
+  - *No key?* **Copy prompt**, paste it into any AI chat, and paste the HTML reply into the Code tab.
+  - *Safety:* interactive content is untrusted code. It runs in a sandboxed `<iframe>` (no access to the page or the signed-in session) with a Content-Security-Policy that blocks all network requests, both in the studio and for students.
+  - Interactive pages are stored in Firestore, up to 250,000 characters each.
 
 ## Architecture (all free tier)
 
@@ -67,6 +80,10 @@ That's enough for several sections of a few hundred students. If you ever go ove
 8. **Publish with GitHub Pages:** Settings → Pages → Source: *Deploy from a branch* → `main`, folder `/ (root)`.
 
 If `js/firebase-config.js` still contains `YOUR_API_KEY`, the site runs in local-only mode, the same as before the LMS layer was added.
+
+## Upgrading an existing deployment
+
+Pull the new code, then **republish `firestore.rules`** (Firebase console → Firestore → Rules → paste → Publish). Without the new rules, modules cannot be saved or read.
 
 ## Day-to-day use
 
