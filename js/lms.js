@@ -21,13 +21,13 @@ function toast(msg, bad) {
   t.textContent = msg; t.className = 'lms-toast on' + (bad ? ' bad' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = 'lms-toast', 3800);
 }
 const fail = e => { console.error(e); toast(e?.code === 'permission-denied' ? 'You do not have permission to do that.' : (e?.message || 'Something went wrong.'), true); };
-const crumb = (...parts) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#modules">Modules</a>${parts.map(([t, h]) => ` <span>›</span> ${h ? `<a href="${h}">${esc(t)}</a>` : esc(t)}`).join('')}</nav>`;
-const page = (main, html) => { main.innerHTML = `<div class="mw lms">${html}</div>`; };
+const crumb = (...parts) => `<nav class="crumb" aria-label="Breadcrumb"><a href="#">Dashboard</a>${parts.map(([t, h]) => ` <span>›</span> ${h ? `<a href="${h}">${esc(t)}</a>` : esc(t)}`).join('')}</nav>`;
+const page = (main, html, cls = '') => { main.innerHTML = `<div class="mw lms ${cls}">${html}</div>`; };
 const busy = async (btn, fn) => { const o = btn.innerHTML; btn.disabled = true; btn.textContent = 'Working…'; try { await fn(); } catch (e) { fail(e); } finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = o; } } };
 // Async render guarded against stale results when the user navigates mid-load.
 async function render(main, fn) {
   const t = ++rt; page(main, '<p class="note">Loading…</p>');
-  try { const r = await fn(); if (t !== rt) return; page(main, r.html); r.bind && r.bind(main); }
+  try { const r = await fn(); if (t !== rt) return; page(main, r.html, r.cls); r.bind && r.bind(main.firstElementChild); }
   catch (e) { if (t !== rt) return; console.error(e); page(main, `<h1>Could not load this page</h1><p class="note">${esc(e.code === 'permission-denied' ? 'You do not have access to this page.' : e.message)}</p><p><a class="btn" href="#">Back to the course</a></p>`); }
 }
 const rerender = () => CAD.route();
@@ -127,29 +127,53 @@ async function signIn(btn) {
   } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = old; } }
 }
 function booted() { document.documentElement.classList.add('booted'); }
-async function signOutNow() { flush(); await fb.signOut(auth); location.hash = ''; }
+async function signOutNow() { flush(); try { localStorage.removeItem(VIEW_KEY); } catch { } await fb.signOut(auth); location.hash = ''; }
 LMS.signIn = () => signIn();
+
+/* ---------- instructor / student view ---------- */
+// Staff see an instructor workspace by default and can preview exactly what students see.
+const VIEW_KEY = 'cict-view';
+LMS.mode = () => { if (!LMS.role) return 'student'; try { return localStorage.getItem(VIEW_KEY) === 'student' ? 'student' : 'instructor'; } catch { return 'instructor'; } };
+LMS.setMode = m => {
+  try { localStorage.setItem(VIEW_KEY, m); } catch { }
+  acct();
+  if (location.hash && location.hash !== '#') location.hash = ''; else CAD.route();
+};
+document.addEventListener('click', e => { const t = e.target.closest('[data-switch]'); if (t) { e.preventDefault(); LMS.setMode(t.dataset.switch); } });
+function viewbar() {
+  const v = $('#viewbar'); if (!v) return;
+  const on = !!(LMS.user && LMS.role && LMS.mode() === 'student');
+  v.hidden = !on; document.body.classList.toggle('has-vb', on);
+  if (on) v.innerHTML = `<span>${CAD.NI.eye} <b>Student view.</b> This is exactly what your students see.</span><a class="btn sm pri" href="#" data-switch="instructor">Back to instructor view</a>`;
+}
 
 /* ---------- top bar account menu and sidebar links ---------- */
 function acct() {
   const el = $('#acct'); if (!el || !configured || !LMS.ready) return;
+  viewbar();
   const u = LMS.user;
   if (!u) { el.innerHTML = `<a class="btn gsi" href="#/signin">${G} Sign in</a>`; return; }
   const av = u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc((u.displayName || u.email)[0].toUpperCase())}</span>`;
+  const inst = LMS.mode() === 'instructor';
   el.innerHTML = `<button class="avb" id="lms-av" aria-haspopup="true" aria-expanded="false" aria-label="Account">${av}</button>
   <div class="acm" id="lms-m" hidden><div class="who"><b>${esc(u.displayName || '')}</b><small>${esc(u.email)}</small><small>${LMS.role ? esc(LMS.role[0].toUpperCase() + LMS.role.slice(1)) : 'Student'} · <span id="lms-sync">Saved</span></small></div>
-  <a href="#/classes">My classes</a>${LMS.role ? '<a href="#/teach">Teaching</a>' : ''}${LMS.role === 'admin' ? '<a href="#/admin">Admin</a>' : ''}<button id="lms-out">Sign out</button></div>`;
+  ${LMS.role ? `<button data-switch="${inst ? 'student' : 'instructor'}">${CAD.NI.eye} Switch to ${inst ? 'student' : 'instructor'} view</button>` : ''}
+  <a href="#">Dashboard</a>${inst ? '<a href="#/teach">Classes</a><a href="#modules">Modules</a><a href="#/studio/new">Content studio</a>' : '<a href="#/classes">My classes</a>'}${LMS.role === 'admin' && inst ? '<a href="#/admin">Admin</a>' : ''}<button id="lms-out">Sign out</button></div>`;
   const m = $('#lms-m'), b = $('#lms-av');
   const set = o => { m.hidden = !o; b.setAttribute('aria-expanded', o); };
   b.onclick = e => { e.stopPropagation(); set(m.hidden); };
   document.addEventListener('click', e => { if (!el.contains(e.target)) set(false); });
-  m.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  m.addEventListener('click', e => { if (e.target.closest('a,[data-switch]')) set(false); });
   $('#lms-out').onclick = signOutNow;
 }
-LMS.sideHtml = (cur, item) => {
-  if (!LMS.user || !item) return '';
+// Sidebar items for students, and the instructor workspace.
+LMS.sideHtml = (cur, item) => (!LMS.user || !item) ? '' : item('#/classes', 'classes', 'My classes', /^\/class/.test(String(cur || '')));
+LMS.instNav = (cur, item) => {
   const c = String(cur || '');
-  return item('#/classes', 'classes', 'My classes', /^\/class/.test(c)) + (LMS.role ? item('#/teach', 'teach', 'Teaching', /^\/teach/.test(c)) : '') + (LMS.role === 'admin' ? item('#/admin', 'admin', 'Admin', /^\/admin/.test(c)) : '');
+  return item('#', 'home', 'Dashboard', c === '/dashboard') + item('#/teach', 'teach', 'Classes', /^\/teach/.test(c))
+    + item('#modules', 'grid', 'Modules', /^\/(modules|build|m)(\/|$)/.test(c)) + item('#/studio/new', 'spark', 'Content studio', /^\/studio/.test(c))
+    + (LMS.role === 'admin' ? item('#/admin', 'admin', 'Admin', /^\/admin/.test(c)) : '')
+    + `<a class="pn-i pn-sw" href="#" data-switch="student">${CAD.NI.eye}<span>Preview as student</span></a>`;
 };
 
 /* ---------- gate and router ---------- */
@@ -165,13 +189,20 @@ LMS.route = (h, main) => {
   if (!LMS.user) return signInPage(main);
   const [a, b, c, d] = h.split('/').filter(Boolean);
   if (a === 'signin') { location.hash = ''; return; }
+  const inst = LMS.mode() === 'instructor', run = (fn, ...args) => content().then(m => m[fn](main, ...args)).catch(e => { console.error(e); page(main, `<h1>Could not load this page</h1><p class="note">${esc(e.message)}</p><p><a class="btn" href="#">Back to the dashboard</a></p>`); });
+  if (a === 'dashboard') return run(inst ? 'instructorDash' : 'studentDash');
+  if (a === 'modules') return run(inst ? 'myModules' : 'catalog');
+  if (a === 'm' && b) return run('viewModule', b, c);
+  if (a === 'build' && LMS.role) return run(b ? 'editModule' : 'myModules', b);
+  if (a === 'studio' && LMS.role) return run('studio', b, c, d);
   if (a === 'classes') return myClasses(main);
   if (a === 'class' && b) return studentClass(main, b);
   if (a === 'teach' && LMS.role) return !b ? teachHome(main) : c === 'a' && d ? grading(main, b, d) : teachSection(main, b, c || 'roster');
   if (a === 'admin' && LMS.role === 'admin') return adminPage(main);
-  page(main, `<h1>Page not found</h1><p><a class="btn" href="#">Back to the course</a></p>`);
+  page(main, `<h1>Page not found</h1><p><a class="btn" href="#">Back to the dashboard</a></p>`);
 };
 
+const content = () => import('./content.js');
 const G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
 const FEAT = [
@@ -253,12 +284,17 @@ function studentClass(main, sid) {
     if (!s.exists()) throw new Error('This class no longer exists.');
     const S = s.data();
     const [an, as] = await Promise.all([fb.getDocs(fb.collection(db, ...base, 'announcements')), fb.getDocs(fb.collection(db, ...base, 'assignments'))]);
+    const mods = (await Promise.all((S.moduleIds || []).map(async id => {
+      if (id === 'cad') return { id, title: 'Cloud Applications Development', href: '#cad', badge: 'CAD', note: 'Built-in module · 8 units · 32 lessons' };
+      try { const m = await fb.getDoc(fb.doc(db, 'modules', id)); return m.exists() ? { id, title: m.data().title, href: '#/m/' + id, badge: m.data().code || m.data().title.slice(0, 3).toUpperCase(), note: m.data().description || '' } : null; } catch { return null; }
+    }))).filter(Boolean);
     const anns = an.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
     const asg = as.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.due?.seconds || 9e12) - (b.due?.seconds || 9e12));
     const subs = Object.fromEntries(await Promise.all(asg.map(async a => { const x = await fb.getDoc(fb.doc(db, ...base, 'assignments', a.id, 'submissions', uid)); return [a.id, x.exists() ? x.data() : null]; })));
     const pts = asg.reduce((t, a) => t + (subs[a.id]?.grade != null ? +a.points || 0 : 0), 0), got = asg.reduce((t, a) => t + (+subs[a.id]?.grade || 0), 0);
     return {
       html: `${crumb(['My classes', '#/classes'], [S.name])}<div class="lhead"><span class="kind">${esc(S.term || 'Class')}</span><h1>${esc(S.name)}</h1><p class="ld">Instructor: ${esc(S.ownerName || '')}${pts ? ` · Graded so far: <b>${got} / ${pts}</b>` : ''}</p></div>
+      ${mods.length ? `<h2 class="h2s">Modules</h2><div class="cards">${mods.map(m => `<a class="card2 modc" href="${m.href}"><span class="mark mbadge sm">${esc(m.badge)}</span><b>${esc(m.title)}</b><span class="note">${esc(m.note.slice(0, 110))}</span></a>`).join('')}</div>` : ''}
       <h2 class="h2s">Announcements</h2>${anns.length ? anns.map(a => `<article class="ann"><h3>${esc(a.title)}</h3><p class="note">${when(a.at)} · ${esc(a.by || '')}</p><div class="pre">${linkify(a.body)}</div></article>`).join('') : '<p class="note">No announcements yet.</p>'}
       <h2 class="h2s">Assignments</h2>${asg.length ? asg.map(a => assignCard(a, subs[a.id])).join('') : '<p class="note">No assignments yet.</p>'}
       <p class="foot"><button class="btn" id="leave">Leave this class</button></p>`,
@@ -304,20 +340,25 @@ async function makeCode(sid, name) {
   }
   throw new Error('Could not generate a unique join code; try again.');
 }
+async function createSection(name, term) {
+  const ref = fb.doc(fb.collection(db, 'sections')), u = LMS.user;
+  await fb.setDoc(ref, { name, term: term || '', code: '', ownerUid: u.uid, ownerName: u.displayName || u.email, ownerEmail: u.email, archived: false, moduleIds: [], createdAt: fb.serverTimestamp() });
+  const code = await makeCode(ref.id, name); await fb.updateDoc(ref, { code });
+  return { id: ref.id, code };
+}
+LMS.createSection = createSection;
 function teachHome(main) {
   render(main, async () => {
     const q = LMS.role === 'admin' ? fb.collection(db, 'sections') : fb.query(fb.collection(db, 'sections'), fb.where('ownerUid', '==', LMS.user.uid));
     const list = (await fb.getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.archived - b.archived) || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     return {
-      html: `${crumb(['Teaching'])}<div class="lhead"><h1>Teaching</h1><p class="ld">Create a section for each class you handle, then share its join code with students.</p></div>
+      html: `${crumb(['Classes'])}<div class="lhead"><h1>Classes</h1><p class="ld">Create a section for each class you handle, then share its join code with students.</p></div>
       <form class="panel grid2" id="nf"><label>Section name<input name="name" required maxlength="80" placeholder="BSIS 3-A · Cloud Applications Development"></label>
       <label>Term<input name="term" maxlength="40" placeholder="1st Sem AY 2026–2027"></label><div><button class="btn pri">Create section</button></div></form>
       <div class="cards">${list.length ? list.map(s => `<a class="card2" href="#/teach/${s.id}"><b>${esc(s.name)}</b><span class="note">${esc(s.term || '')}${LMS.role === 'admin' && s.ownerUid !== LMS.user.uid ? ' · ' + esc(s.ownerName) : ''}</span><span class="code">${esc(s.code)}</span>${s.archived ? '<span class="pill">Archived</span>' : ''}</a>`).join('') : '<p class="note">No sections yet.</p>'}</div>`,
       bind: () => { $('#nf').onsubmit = e => { e.preventDefault(); const f = e.target; busy(f.querySelector('button'), async () => {
-        const ref = fb.doc(fb.collection(db, 'sections')), name = f.name.value.trim();
-        await fb.setDoc(ref, { name, term: f.term.value.trim(), code: '', ownerUid: LMS.user.uid, ownerName: LMS.user.displayName || LMS.user.email, ownerEmail: LMS.user.email, archived: false, createdAt: fb.serverTimestamp() });
-        const code = await makeCode(ref.id, name); await fb.updateDoc(ref, { code });
-        location.hash = '/teach/' + ref.id;
+        const r = await createSection(f.name.value.trim(), f.term.value.trim());
+        location.hash = '/teach/' + r.id;
       }); }; }
     };
   });
@@ -410,13 +451,22 @@ async function announcements(sid) {
   };
 }
 
+async function myModuleList() {
+  const q = LMS.role === 'admin' ? fb.collection(db, 'modules') : fb.query(fb.collection(db, 'modules'), fb.where('ownerUid', '==', LMS.user.uid));
+  return (await fb.getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.title.localeCompare(b.title));
+}
 async function settings(sid, S) {
+  const mine = await myModuleList().catch(() => []), sel = new Set(S.moduleIds || []);
   return {
     html: `<form class="panel grid2" id="sf"><label>Section name<input name="name" required maxlength="80" value="${esc(S.name)}"></label><label>Term<input name="term" maxlength="40" value="${esc(S.term || '')}"></label><div><button class="btn pri">Save</button></div></form>
     <div class="panel stack"><h3>Join code</h3><p class="note">Generate a new code if the old one leaked. Students already in the section stay in it.</p><p><button class="btn" id="rot">New join code</button></p>
-    <h3>Archive</h3><p class="note">Archived sections stay readable but nobody new can join.</p><p><button class="btn" id="arc">${S.archived ? 'Reopen section' : 'Archive section'}</button></p></div>`,
+    <h3>Archive</h3><p class="note">Archived sections stay readable but nobody new can join.</p><p><button class="btn" id="arc">${S.archived ? 'Reopen section' : 'Archive section'}</button></p></div>
+    <div class="panel stack"><h3>Modules for this class</h3><p class="note">Students see the modules you tick here on their class page.</p>
+    ${[{ id: 'cad', title: 'Cloud Applications Development (built-in)' }, ...mine].map(m => `<label class="ck"><input type="checkbox" class="mchk" value="${esc(m.id)}" ${sel.has(m.id) ? 'checked' : ''}> <span>${esc(m.title)}${m.published === false ? ' <span class="pill">Draft</span>' : ''}</span></label>`).join('')}
+    ${mine.length ? '' : '<p class="note">Modules you create under <a href="#modules">Modules</a> will appear here.</p>'}<p><button class="btn pri" id="msave">Save modules</button></p></div>`,
     bind: () => {
       const ref = fb.doc(db, 'sections', sid);
+      $('#msave').onclick = e => busy(e.target, async () => { await fb.updateDoc(ref, { moduleIds: $$('.mchk').filter(c => c.checked).map(c => c.value) }); toast('Modules saved.'); });
       $('#sf').onsubmit = e => { e.preventDefault(); const f = e.target; busy(f.querySelector('button'), async () => { await fb.updateDoc(ref, { name: f.name.value.trim(), term: f.term.value.trim() }); toast('Saved.'); rerender(); }); };
       $('#rot').onclick = e => busy(e.target, async () => { const code = await makeCode(sid, S.name); await fb.updateDoc(ref, { code }); if (S.code) await fb.deleteDoc(fb.doc(db, 'joinCodes', S.code)).catch(() => { }); toast('New code: ' + code); rerender(); });
       $('#arc').onclick = e => busy(e.target, async () => { await fb.updateDoc(ref, { archived: !S.archived }); rerender(); });
@@ -467,5 +517,6 @@ function adminPage(main) {
 }
 
 /* ---------- start ---------- */
+LMS.h = { esc, linkify, when, toast, fail, crumb, page, render, busy, rerender, G, $, $$, stats, cfg, get fb() { return fb; }, get db() { return db; } };
 if (configured) boot().catch(e => { console.error(e); LMS.ready = true; booted(); toast('Could not reach Firebase; working offline in this browser.', true); CAD.route(); });
 else { acct(); booted(); }

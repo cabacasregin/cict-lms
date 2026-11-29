@@ -19,6 +19,30 @@ service cloud.firestore {
     function isMember(sid) { return allowedUser() && exists(/databases/$(database)/documents/sections/$(sid)/members/$(request.auth.uid)); }
     function self(uid) { return allowedUser() && request.auth.uid == uid; }
 
+    // ---- Learning modules (instructor-authored content) ----
+    function str(v, max) { return v is string && v.size() <= max; }
+    function moduleDoc(mid) { return get(/databases/$(database)/documents/modules/$(mid)).data; }
+    function ownsModule(mid) { return isStaff() && (moduleDoc(mid).ownerUid == request.auth.uid || isAdmin()); }
+    function canReadModule(mid) { return allowedUser() && (moduleDoc(mid).published == true || ownsModule(mid)); }
+    function validModule(d) {
+      return d.keys().hasOnly(['title', 'description', 'code', 'ownerUid', 'ownerName', 'published', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['title', 'ownerUid', 'published'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+        && str(d.get('description', ''), 2000) && str(d.get('code', ''), 4) && d.published is bool;
+    }
+    function validUnit(d) {
+      return d.keys().hasOnly(['title', 'summary', 'order']) && d.keys().hasAll(['title', 'order'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 120 && str(d.get('summary', ''), 1000) && d.order is number;
+    }
+    function validMaterial(d) {
+      return d.keys().hasOnly(['unitId', 'type', 'title', 'order', 'body', 'url', 'html', 'updatedAt'])
+        && d.keys().hasAll(['unitId', 'type', 'title', 'order'])
+        && d.type in ['text', 'link', 'video', 'interactive']
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 120 && str(d.unitId, 64) && d.order is number
+        && str(d.get('body', ''), 50000) && str(d.get('html', ''), 250000)
+        && str(d.get('url', ''), 600) && (d.get('url', '') == '' || d.get('url', '').matches('^https://.*'));
+    }
+
     match /staff/{em} {
       allow get: if signedIn() && em == email();
       allow read: if isStaff();
@@ -40,6 +64,25 @@ service cloud.firestore {
       allow create: if isStaff() && request.resource.data.ownerUid == request.auth.uid;
       allow delete: if isStaff() && (resource.data.ownerUid == request.auth.uid || isAdmin());
       allow update: if false;
+    }
+
+    // Published modules are readable by every signed-in school account; drafts only by their owner or an admin.
+    match /modules/{mid} {
+      allow read: if allowedUser() && (resource.data.published == true || (isStaff() && (resource.data.ownerUid == request.auth.uid || isAdmin())));
+      allow create: if isStaff() && request.resource.data.ownerUid == request.auth.uid && validModule(request.resource.data);
+      allow update: if ownsModule(mid) && request.resource.data.ownerUid == resource.data.ownerUid && validModule(request.resource.data);
+      allow delete: if ownsModule(mid);
+
+      match /units/{unitId} {
+        allow read: if canReadModule(mid);
+        allow create, update: if ownsModule(mid) && validUnit(request.resource.data);
+        allow delete: if ownsModule(mid);
+      }
+      match /materials/{matId} {
+        allow read: if canReadModule(mid);
+        allow create, update: if ownsModule(mid) && validMaterial(request.resource.data);
+        allow delete: if ownsModule(mid);
+      }
     }
 
     match /sections/{sid} {
